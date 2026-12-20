@@ -346,7 +346,7 @@ function updHud(){
  if(sel&&S.units.includes(sel)){
   const b=UNITS[sel.type],st=uStat(sel);
   $('sImg').src='assets/unit_'+sel.type+'.png';
-  $('sName').textContent=b.n.toUpperCase();$('sSub').textContent=(sel.fixed?'WIEŻA':'STRAŻNIK')+' · POZ. '+sel.lvl+(sel.up?' · ★'+sel.up:'')+(sel.lvl<MAXLVL?:'');
+  $('sName').textContent=b.n.toUpperCase();$('sSub').textContent=(sel.fixed?'WIEŻA':'STRAŻNIK')+' · POZ. '+sel.lvl+(sel.up?' · ★'+sel.up:'');
   const uc=UPC[sel.up||0],bu=$('bUp');bu.style.display='';bu.disabled=uc==null||S.gold<uc;bu.textContent=uc==null?'ULEPSZENIE MAKS.':'ULEPSZ · '+uc+' ZŁ';
   $('sB1').className='seg or';$('sB1').innerHTML=seg(Math.max(1,Math.round(Math.min(1,st.dmg/st.rate/40)*10)),10);
   $('sB2').innerHTML=seg(Math.max(1,Math.round(Math.min(1,st.range/320)*10)),10);

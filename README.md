@@ -15,3 +15,6 @@ Dźwięki MP3 w `assets/sfx/`: `shoot hit boom buy merge wave lose win`.
 
 ## Wersje
 Numer wersji jest w `js/version.js` (jedno miejsce) i widać go na ekranie startowym. Podbijaj go przy każdej większej zmianie.
+
+## v0.7.0
+Barykady (klawisz 7, poza torem, wrogowie je omijają i niszczą, naprawa za złoto), 4 wieżyczki w rogach (dodatkowi strażnicy, +25% zasięgu), płatne ulepszanie strażnika (★1-3) obok kart po fali, większy widok mapy.
