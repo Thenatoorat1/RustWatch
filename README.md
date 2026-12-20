@@ -48,3 +48,6 @@ Barykady: 4 orientacje (poziom, pion, 2 skosy izometryczne) x 3 style (worki, p�
 
 ## 0.16.0
 Esc = pauza + menu (suwaki muzyka/efekty, grafika, powrót do menu głównego z potwierdzeniem); ⚙ w grze otwiera to samo menu. Mgła: 2 duże sprity zamiast 8 (1 na niższych jakościach), 2D tańsze.
+
+## 0.16.1
+Cache-busting ?v=VERSION dla js/css/grafik (podbijaj w index.html przy każdej wersji).
