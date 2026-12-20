@@ -102,8 +102,8 @@ function wallSprite(w){
  const d1=st==='sand'?['w_horiz',1]:st==='fence'?['w_fenceA',-1]:['w_jersey',1];
  const d3=st==='sand'?['w_bagA',1]:st==='fence'?['w_fenceA',1]:['w_jersey',-1];
  let r;
- if(o===0){const n='w_'+st+'_h';r=has(n)?[n,1,112]:[...d1,104]}
- else if(o===2){const n='w_'+st+'_v';r=has(n)?[n,1,84]:[...d3,104]}
+ if(o===0){const n='w_'+st+'_h';r=has(n)?[n,1,104]:[...d1,104]}
+ else if(o===2){const n='w_'+st+'_v';r=has(n)?[n,1,44]:[...d3,104]}
  else r=o===1?[...d1,104]:[...d3,104];
  return{nm:r[0],flip:r[1],ww:r[2]};
 }
