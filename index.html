@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belt Survivors</title>
+<meta name="claude:search" content="Belt Survivors to prototyp gry typu tower defense / survivors. Kupujesz i scalasz wieżyczki jadące po pętli taśmociągu wokół rdzenia, odpierasz fale wrogów i po każdej fali wybierasz kartę ulepszenia. Ciemny, neonowy styl; podobne do Vampire Survivors i Mergest Kingdom.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="960" height="600"></canvas>
+
+  <div id="menu" class="ov">
+    <svg id="logo" viewBox="0 0 560 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Belt Survivors">
+      <defs>
+        <linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25e"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient>
+        <filter id="gl"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <rect x="60" y="20" width="440" height="210" rx="95" fill="none" stroke="#1d2738" stroke-width="22"/>
+      <rect class="belt" x="60" y="20" width="440" height="210" rx="95" fill="none" stroke="#3b4d6b" stroke-width="22" stroke-dasharray="14 16"/>
+      <rect x="49" y="9" width="462" height="232" rx="106" fill="none" stroke="#6fe3ff" stroke-width="2" opacity=".5" filter="url(#gl)"/>
+      <g filter="url(#gl)">
+        <circle cx="190" cy="20" r="15" fill="#ffb629"/><circle cx="190" cy="20" r="6" fill="#0b0e14"/>
+        <circle cx="500" cy="125" r="15" fill="#6fe3ff"/><circle cx="500" cy="125" r="6" fill="#0b0e14"/>
+        <circle cx="350" cy="230" r="15" fill="#ff5d73"/><circle cx="350" cy="230" r="6" fill="#0b0e14"/>
+        <circle cx="60" cy="125" r="15" fill="#9bff6f"/><circle cx="60" cy="125" r="6" fill="#0b0e14"/>
+      </g>
+      <text x="280" y="122" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="68" fill="url(#gt)" stroke="#5a2f00" stroke-width="2" paint-order="stroke" letter-spacing="4">BELT</text>
+      <text x="280" y="170" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="44" fill="#e8ecf4" stroke="#0b0e14" stroke-width="3" paint-order="stroke" letter-spacing="6">SURVIVORS</text>
+    </svg>
+    <p class="sub">Kupuj i scalaj wieżyczki jadące po taśmociągu. Przetrwaj 10 fal i obroń rdzeń.</p>
+    <button id="start">Zacznij grę</button>
+    <div id="menuBoard" class="board"></div>
+    <button id="openBrief" class="sec">Brief i zasady</button>
+  </div>
+
+  <div id="brief" class="ov hide">
+    <div class="in">
+      <h2>Belt Survivors — brief v1</h2>
+      <p><b>Pitch:</b> tower defense, w którym wieżyczki nie stoją w miejscu, tylko jadą po pętli taśmociągu wokół rdzenia. Kupujesz jednostki, scalasz podobne w mocniejsze, a po każdej fali wybierasz 1 z 3 kart ulepszeń, jak w survivorsach.</p>
+      <h3>Pętla gry (ok. 10 min)</h3>
+      <ul><li>Wrogowie idą ze wszystkich stron do rdzenia. Zabici dają złoto.</li>
+      <li>Za złoto kupujesz jednostki (maks. 12 na pasie) i scalasz dwie takie same (typ i poziom) w jedną o poziom wyżej (maks. poziom 4).</li>
+      <li>Po fali: wybór karty. Po fali 10 (boss) wygrywasz.</li></ul>
+      <h3>Twist</h3>
+      <p>Pas przesuwa jednostki, więc zasięg „patroluje" różne strony. Ustawienie kolejności na pasie i scalanie decyduje, które boki są mocne. Karta „Szybszy pas" i „Wolniejszy pas" zmieniają styl gry.</p>
+      <h3>Zakres v1</h3>
+      <ul><li>6 jednostek: Strzelec, Karabin, Snajper, Moździerz, Mróz, Piła.</li>
+      <li>10 wrogów (w tym boss), różne tempo, HP i pancerz.</li>
+      <li>12 kart ulepszeń, jedna plansza, bez metaprogresji.</li></ul>
+      <h3>Ryzyka i następne kroki</h3>
+      <ul><li>Balans: scalanie vs. kupowanie nowych (koszt rośnie z każdym zakupem).</li>
+      <li>Czytelność przy dużych hordach (efekty, limit cząsteczek).</li>
+      <li>Dalej: mobilny UX (drag-and-drop zamiast klik-klik), dźwięk, dodatkowe plansze i metaprogresja.</li></ul>
+      <h3>Sterowanie</h3>
+      <p>Klawisze 1–6 lub przyciski: kup jednostkę. Kliknij jednostkę, potem drugą taką samą: scalenie. Spacja: pauza.</p>
+      <button id="closeBrief" style="align-self:flex-start;margin-top:8px">Wróć</button>
+    </div>
+  </div>
+
+  <div id="cards" class="ov hide"></div>
+  <div id="end" class="ov hide"><h1 id="endT" style="font-size:2.2rem"></h1><p id="endS" class="sub"></p><div id="nameRow"><input id="pname" maxlength="14" placeholder="Twoje imię"> <button id="saveScore" class="sec">Zapisz wynik</button></div><div id="board" class="board"></div><button id="again">Jeszcze raz</button><button id="toMenu" class="sec">Menu</button></div>
+</div>
+
+<div id="shop"></div>
+<div id="hint">Kliknij jednostkę, potem drugą taką samą, żeby je scalić. Klawisze 1–6: zakup. Spacja: pauza.</div>
+
+<script src="js/assets.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/scores.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
