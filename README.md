@@ -21,3 +21,6 @@ Barykady (klawisz 7, poza torem, wrogowie je omijają i niszczą, naprawa za zł
 
 ## v0.8.0
 Nowy ekran startowy i logo w stylu ASHLINE, obiekty z arkuszy konceptu (pojazdy, budynki, skrzynie, ogrodzenia) jako przeszkody omijane przez wrogów, wydeptana ścieżka pod torem patrolu. Obiekty: `assets/obj/`.
+
+## v0.9.0
+Muzyka (menu + 2 utwory w grze, `assets/music/`), efekty dźwiękowe (`assets/sfx/`), przycisk głośnika (zapamiętuje wyciszenie). Dźwięki wygenerowane w Magnific.

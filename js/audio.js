@@ -2,7 +2,9 @@
    Jeśli istnieje assets/sfx/<nazwa>.mp3, gra użyje pliku. Nazwy: shoot, hit, boom, buy, merge, wave, lose, win */
 window.Sfx=(()=>{
   let ac=null,muted=false;const files={};
-  const names=['shoot','hit','boom','buy','merge','wave','lose','win'];
+  const names=['shoot','hit','boom','buy','merge','wave','lose','win','click','wallbuild','wallbreak'];
+  try{muted=localStorage.getItem('rw-mute')==='1'}catch(e){}
+  const mus={};let curName=null,cur=null,gi=0;const GT=['game1','game2'];
   const last={};
   function ctx(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}return ac}
   function tone(f0,f1,dur,type,vol){
@@ -25,5 +27,18 @@ window.Sfx=(()=>{
     synth[n]&&synth[n]();
   }
   function load(){names.forEach(n=>{const a=new Audio();a.oncanplaythrough=()=>{files[n]=a};a.src='assets/sfx/'+n+'.mp3';a.load()})}
-  return {play,load,toggle:()=>(muted=!muted),get muted(){return muted}};
+  function track(n){return mus[n]||(mus[n]=Object.assign(new Audio('assets/music/'+n+'.mp3'),{preload:'auto',volume:.35}))}
+  function startMusic(){
+    if(!curName||muted)return;
+    const n=curName==='game'?GT[gi%GT.length]:'menu';
+    if(cur&&cur!==track(n))cur.pause();
+    cur=track(n);cur.loop=curName==='menu';
+    cur.onended=()=>{if(curName==='game'){gi++;startMusic()}};
+    const p=cur.play();if(p&&p.catch)p.catch(()=>{});
+  }
+  function music(name){if(curName===name)return;curName=name;if(cur){cur.pause();cur=null}if(name)startMusic()}
+  function toggle(){muted=!muted;try{localStorage.setItem('rw-mute',muted?'1':'0')}catch(e){}
+    if(muted){if(cur)cur.pause()}else startMusic();return muted}
+  addEventListener('pointerdown',()=>{if(!muted&&curName&&(!cur||cur.paused))startMusic()});
+  return {play,load,music,toggle,get muted(){return muted}};
 })();

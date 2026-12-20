@@ -138,7 +138,7 @@ function wallOK(x,y){
 function placeWall(x,y){
  if(!running||paused||S.state==='over'||S.state==='cards')return false;
  const c=wallCost();if(S.gold<c||!wallOK(x,y))return false;
- S.gold-=c;Sfx.play('buy');S.walls.push({x,y,ang:Math.atan2(y-CY,x-CX)+Math.PI/2,hl:38,th:9,hp:120,max:120});
+ S.gold-=c;Sfx.play('wallbuild');S.walls.push({x,y,ang:Math.atan2(y-CY,x-CX)+Math.PI/2,hl:38,th:9,hp:120,max:120});
  S.fx.push({x,y,r:30,t:.25,col:'#ffb629',ring:1});updShop();return true}
 function placeTower(t,site){
  if(!running||paused||S.state==='over'||S.state==='cards'||site.u)return false;
@@ -257,7 +257,7 @@ function update(dt){
   e.x+=ux*e.sp*f*dt;e.y+=uy*e.sp*f*dt;if(Math.abs(ux)>.05)e.face=ux<0?-1:1;
   if(d<M.reach+def.r*.3){s.core.hp-=e.k===9?30:(def.r>12?4:2);e.hp=-999;e.reached=true;s.fx.push({x:CX,y:CY,r:34,t:.2,col:'#ff5d73'})}
  }
- for(const w of s.walls)if(w.hp<=0){s.fx.push({x:w.x,y:w.y,r:36,t:.25,col:'#c8a06a'});Sfx.play('boom')}
+ for(const w of s.walls)if(w.hp<=0){s.fx.push({x:w.x,y:w.y,r:36,t:.25,col:'#c8a06a'});Sfx.play('wallbreak')}
  s.walls=s.walls.filter(w=>w.hp>0);
  // jednostki strzelają
  for(const u of s.units){
@@ -359,7 +359,9 @@ function buildBar(){
   b.onmouseleave=()=>$('tip').classList.add('hide');sh.appendChild(b)}
  $('bUp').onclick=upgrade;
  $('bP').onclick=togglePause;
- $('bM').onclick=()=>{Sfx.toggle();$('bM').textContent=Sfx.muted?'Dźwięk: wył.':'Dźwięk: wł.'};
+ const upM=()=>{$('bM').textContent=Sfx.muted?'🔇 Dźwięk: wył.':'🔊 Dźwięk: wł.';$('spk').textContent=Sfx.muted?'🔇':'🔊'};
+ $('bM').onclick=()=>{Sfx.toggle();upM()};$('spk').onclick=()=>{Sfx.toggle();upM()};upM();
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.ov button'))Sfx.play('click')});
  $('bS').onclick=()=>{speed=speed===1?2:1;$('bS').textContent='Tempo x'+speed};
  $('bGo').onclick=()=>{if(running&&S&&S.state==='countdown')S.cd=0};
 }
@@ -625,7 +627,7 @@ addEventListener('keydown',e=>{
 });
 function begin(){
  M=MAPS[mapSel];MAXU=M.maxu;buildPath(M);
- Sfx.load();
+ Sfx.load();Sfx.music('game');
  S=newState();S.sites=makeSites();wallMode=false;lastType=0;sel=null;buildPathCache();paused=false;speed=1;running=true;
  $('menu').classList.add('hide');$('end').classList.add('hide');$('cards').classList.add('hide');
  $('bP').textContent='Pauza';$('bS').textContent='Tempo x1';$('ui').classList.remove('hide');layout();wSig='';makeDecor();
@@ -634,7 +636,7 @@ function begin(){
 }
 $('start').onclick=begin;
 $('again').onclick=begin;
-$('toMenu').onclick=()=>{refreshMenuBoard();$('end').classList.add('hide');$('menu').classList.remove('hide');running=false};
+$('toMenu').onclick=()=>{Sfx.music('menu');refreshMenuBoard();$('end').classList.add('hide');$('menu').classList.remove('hide');running=false};
 $('openBrief').onclick=()=>$('brief').classList.remove('hide');
 $('closeBrief').onclick=()=>$('brief').classList.add('hide');
 
@@ -644,5 +646,6 @@ buildBar();
 layout();
 S=null;updShop();
 refreshMenuBoard();
+Sfx.load();Sfx.music('menu');
 Assets.load().then(()=>requestAnimationFrame(loop));
 })();
