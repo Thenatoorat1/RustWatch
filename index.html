@@ -5,11 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Belt Survivors</title>
 <meta name="claude:search" content="Belt Survivors to prototyp gry typu tower defense / survivors. Kupujesz i scalasz wieżyczki jadące po pętli taśmociągu wokół rdzenia, odpierasz fale wrogów i po każdej fali wybierasz kartę ulepszenia. Ciemny, neonowy styl; podobne do Vampire Survivors i Mergest Kingdom.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div id="wrap">
   <canvas id="c" width="960" height="600"></canvas>
+
+  <div id="ui" class="hide">
+    <div id="objs" class="panel">
+      <div class="ph"><span class="ico">&#10022;</span><span>BELT OUTPOST &mdash; <span id="oMap"></span></span></div>
+      <div class="pt">CELE</div>
+      <div class="ob"><span id="c1" class="cb"></span><span id="t1"></span></div>
+      <div class="ob"><span id="c2" class="cb"></span><span>Nie dopuść do zniszczenia bazy</span></div>
+      <div class="ob opt"><span id="c3" class="cb"></span><span id="t3"></span></div>
+      <div class="stats"><span>ZŁOTO<b id="sGold"></b></span><span>STRAŻNICY<b id="sU"></b></span></div>
+    </div>
+    <div id="wavep" class="panel"><div class="tab" id="wTab"></div><div id="wList"></div></div>
+    <div id="selp" class="panel"><div id="sPort"><img id="sImg" alt=""></div><div class="sinfo"><div id="sName"></div><div id="sSub"></div><div class="stat"><em>OBR.</em><div class="seg or" id="sB1"></div></div><div class="stat"><em>ZAS.</em><div class="seg" id="sB2"></div></div></div></div>
+    <div id="tip" class="panel hide"></div>
+    <div id="bar" class="panel"></div>
+    <div id="ctl2" class="panel"><button id="bGo">&raquo; START FALI</button><div class="sm"><button id="bP">Pauza</button><button id="bS">Tempo x1</button><button id="bM">Dźwięk: wł.</button></div></div>
+  </div>
 
   <div id="menu" class="ov">
     <svg id="logo" viewBox="0 0 560 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Belt Survivors">
@@ -65,8 +83,7 @@
   <div id="end" class="ov hide"><h1 id="endT" style="font-size:2.2rem"></h1><p id="endS" class="sub"></p><div id="nameRow"><input id="pname" maxlength="14" placeholder="Twoje imię"> <button id="saveScore" class="sec">Zapisz wynik</button></div><div id="board" class="board"></div><button id="again">Jeszcze raz</button><button id="toMenu" class="sec">Menu</button></div>
 </div>
 
-<div id="shop"></div>
-<div id="hint">Kliknij strażnika, potem drugiego takiego samego, żeby ich scalić. Klawisze 1–6: zakup. Spacja: pauza.</div>
+<div id="hint">Kliknij strażnika, potem drugiego takiego samego, żeby ich scalić. Klawisze 1–6: zakup. Spacja: pauza. Najlepiej w poziomie na telefonie.</div>
 
 <script src="js/version.js"></script>
 <script src="js/assets.js"></script>
