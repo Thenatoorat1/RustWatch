@@ -51,3 +51,6 @@ Esc = pauza + menu (suwaki muzyka/efekty, grafika, powrót do menu głównego z 
 
 ## 0.16.1
 Cache-busting ?v=VERSION dla js/css/grafik (podbijaj w index.html przy każdej wersji).
+
+## 0.16.2
+Wydajność: na ekranach Retina ustawienie rozdzielczości mnożyło się przez DPR (średnia = pełny 2x), teraz średnia 0.6, niska 0.5; miękkie cienie rozmywane w pół rozdzielczości. Licznik FPS w ustawieniach grafiki. Brak wycieków obiektów (sprawdzone w teście 5 fal).

@@ -86,7 +86,7 @@ function posAt(d){
 
 /* ---------- stan ---------- */
 let MAXU=12;const MAXLVL=4,LASTWAVE=10;
-let S=null,running=false,paused=false,speed=1,last=0,sel=null,hudT=0;
+let fpsA=0,fpsN=0;let S=null,running=false,paused=false,speed=1,last=0,sel=null,hudT=0;
 
 function newState(){
  return {weather:{type:null,t:0,dur:0,at:0},core:{hp:100,max:100},gold:90,bought:0,wave:0,state:'countdown',cd:3,
@@ -114,7 +114,7 @@ function wallUI(){const b=$('bRot'),c=$('bSty'),i=document.querySelector('.slot[
 function rotWall(d){wDir=(wDir+d+4)%4;wallUI()}
 function styWall(){wSty=(wSty+1)%3;wallUI()}
 const GKEY='rw-gfx';
-const PRESETS={low:{shadows:'off',weather:true,glow:false,vignette:false,particles:'low',res:.75,fps:60},medium:{shadows:'hard',weather:true,glow:true,vignette:true,particles:'med',res:1,fps:60},high:{shadows:'soft',weather:true,glow:true,vignette:true,particles:'high',res:1,fps:60}};
+const PRESETS={low:{shadows:'off',weather:true,glow:false,vignette:false,particles:'low',res:.5,fps:60},medium:{shadows:'hard',weather:true,glow:true,vignette:true,particles:'med',res:.6,fps:60},high:{shadows:'soft',weather:true,glow:true,vignette:true,particles:'high',res:1,fps:60}};
 let gfx={preset:'auto',renderer:'auto',custom:Object.assign({},PRESETS.high)},autoLevel='high',autoT=0,fpsEma=1/60;
 try{const q=JSON.parse(localStorage.getItem(GKEY));if(q&&q.custom)gfx=q}catch(e){}
 function guessLevel(){const w=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;
@@ -135,6 +135,7 @@ function buildGfxUI(){
   document.querySelectorAll('#gfx .cu').forEach(e=>e.disabled=!GL.ready)};
  const custom=()=>{gfx.custom={shadows:$v('gShadow').value,weather:$v('gWeather').checked,glow:$v('gGlow').checked,vignette:$v('gVig').checked,particles:$v('gPart').value,res:+$v('gRes').value,fps:+$v('gFps').value};gfx.preset='custom';applyGfx();sync()};
  $v('gPreset').onchange=()=>{gfx.preset=$v('gPreset').value;if(gfx.preset==='custom')gfx.custom=Object.assign({},GL.settings);applyGfx();sync()};
+ $v('gShowFps').checked=!!gfx.fps;$v('gShowFps').onchange=()=>{gfx.fps=$v('gShowFps').checked;$('fpsC').classList.toggle('hide',!gfx.fps);applyGfx()};$('fpsC').classList.toggle('hide',!gfx.fps);
  $v('gRend').onchange=()=>{gfx.renderer=$v('gRend').value;applyGfx();sync()};
  ['gShadow','gWeather','gGlow','gVig','gPart','gRes','gFps'].forEach(id=>$v(id).onchange=custom);
  const open=()=>{sync();$('gfx').classList.remove('hide');if(running&&!paused){togglePause();$('gfx').dataset.p=1}};
@@ -749,9 +750,9 @@ function draw(){
 /* ---------- pętla ---------- */
 let lfr=0,lowT=0;
 function loop(t){
- const dt=Math.min(.05,(t-last)/1000||0);last=t;
+ const raw=(t-last)/1000||0,dt=Math.min(.05,raw);last=t;
  if(running&&!paused&&S.state!=='cards'){for(let i=0;i<speed;i++)update(dt)}
- lfr++;
+ lfr++;fpsA+=Math.min(raw,1);fpsN++;if(fpsA>=.5){if(gfx.fps){const f=Math.round(fpsN/fpsA),el=$('fpsC');el.textContent=f+' FPS'+(GLON?' · GL':' · 2D');el.style.color=f<30?'#ff6a5a':f<50?'#ffd23c':'#8fe388'}fpsA=fpsN=0}
  if(!(GL.settings&&GL.settings.fps===30&&(lfr&1)))draw();
  hudT-=dt;if(hudT<=0){hudT=.15;updShop()}
  // automatyczne obniżanie jakości, gdy gra zwalnia

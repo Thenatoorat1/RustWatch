@@ -63,7 +63,7 @@ window.GL=(()=>{
     dash(8,0x000000,.4);dash(5,0xffd23c,1);
     arrows=new PIXI.Container();
     const na=Math.floor(LEN/48);for(let i=0;i<na;i++){const s=new PIXI.Sprite(TX.arrow);s.anchor.set(.5);arrows.addChild(s);arrowSp.push(s)}
-    blur=new PIXI.BlurFilter({strength:2.5,quality:2});
+    blur=new PIXI.BlurFilter({strength:2.5,quality:1,resolution:.5});
     world.addChild(bgS,pathS,trackG,arrows,shadowL,ents,lightL);
     // statyczne: dekoracje
     for(const d of S.decor){
@@ -92,6 +92,7 @@ window.GL=(()=>{
     L.apply();L.resize(cw||960,ch||600,devicePixelRatio||1);
   };
 
+  L.stats=()=>({ents:ents?ents.children.length:0,shadow:shadowL?shadowL.children.length:0,tex:subCache.size,pu:pool.u.size,pe:pool.e.size,pd:pool.d.size,pw:pool.w.size});
   L.apply=function(){
     if(!L.ready||!L.settings)return;const st=L.settings;
     shadowL.visible=st.shadows!=='off';shadowL.filters=st.shadows==='soft'&&blur?[blur]:null;
