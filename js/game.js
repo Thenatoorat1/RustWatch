@@ -712,7 +712,7 @@ function draw(){
   const rg=UNITS[drag.i].range*(drag.site?1.25:1);g.strokeStyle=col;g.globalAlpha=.35;g.lineWidth=1.5;g.beginPath();g.arc(sn.x,sn.y,rg,0,7);g.stroke();g.globalAlpha=1;
   const im=Assets.img('unit_'+drag.i);if(im){g.globalAlpha=.75;spr(im,sn.x,sn.y,84,1,0);g.globalAlpha=1}}
  {const pv=drag&&drag.moved&&drag.wall?drag.snap:(wallMode?hov:null);
-  if(pv){const ok=wallOK(pv.x,pv.y)&&S.gold>=wallCost();g.save();g.translate(pv.x,pv.y);g.rotate(WORI[wDir]);g.globalAlpha=.6;g.fillStyle=ok?'#7dff7a':'#ff5d5d';g.fillRect(-38,-9,76,18);g.restore();g.globalAlpha=1}}
+  if(pv){const ok=wallOK(pv.x,pv.y)&&S.gold>=wallCost();g.save();g.translate(pv.x,pv.y);g.globalAlpha=.7;const ws=wallSprite({st:wSty,o:wDir}),wi=Assets.img(ws.nm);if(wi){const ww=ws.ww,wh=ww*wi.height/wi.width;g.scale(ws.flip,1);g.drawImage(wi,-ww/2,-wh+10,ww,wh)}g.scale(ws.flip,1);g.rotate(WORI[wDir]);g.globalAlpha=.35;g.fillStyle=ok?'#7dff7a':'#ff5d5d';g.fillRect(-38,-9,76,18);g.restore();g.globalAlpha=1}}
  // efekty
  for(const f of S.fx){
   g.globalAlpha=Math.max(0,f.t/.25);g.strokeStyle=f.col;g.fillStyle=f.col;g.lineWidth=2;
