@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Belt Survivors</title>
-<meta name="claude:search" content="Belt Survivors to prototyp gry typu tower defense / survivors. Kupujesz i scalasz wieżyczki jadące po pętli taśmociągu wokół rdzenia, odpierasz fale wrogów i po każdej fali wybierasz kartę ulepszenia. Ciemny, neonowy styl; podobne do Vampire Survivors i Mergest Kingdom.">
+<title>Rustwatch</title>
+<meta name="claude:search" content="Rustwatch to prototyp gry typu tower defense / survivors o obronie bazy przed zombie i szabrownikami. Kupujesz i scalasz wieżyczki jadące po pętli taśmociągu wokół rdzenia, odpierasz fale wrogów i po każdej fali wybierasz kartę ulepszenia. Ciemny, neonowy styl; podobne do Vampire Survivors i Mergest Kingdom.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -15,7 +15,7 @@
 
   <div id="ui" class="hide">
     <div id="objs" class="panel">
-      <div class="ph"><span class="ico">&#10022;</span><span>BELT OUTPOST &mdash; <span id="oMap"></span></span></div>
+      <div class="ph"><span class="ico">&#10022;</span><span>RUSTWATCH &mdash; <span id="oMap"></span></span></div>
       <div class="pt">CELE</div>
       <div class="ob"><span id="c1" class="cb"></span><span id="t1"></span></div>
       <div class="ob"><span id="c2" class="cb"></span><span>Nie dopuść do zniszczenia bazy</span></div>
@@ -30,22 +30,44 @@
   </div>
 
   <div id="menu" class="ov">
-    <svg id="logo" viewBox="0 0 560 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Belt Survivors">
+    <svg id="logo" viewBox="0 0 700 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rustwatch">
       <defs>
-        <linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25e"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient>
-        <filter id="gl"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <linearGradient id="lgPlate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23262b"/><stop offset="1" stop-color="#0e1012"/></linearGradient>
+        <linearGradient id="lgSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1ebdd"/><stop offset=".55" stop-color="#b9b2a4"/><stop offset="1" stop-color="#6f695f"/></linearGradient>
+        <linearGradient id="lgOr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc16b"/><stop offset="1" stop-color="#e5741a"/></linearGradient>
+        <pattern id="haz" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="10" height="20" fill="#f08a24"/><rect x="10" width="10" height="20" fill="#14161a"/></pattern>
+        <filter id="worn" x="-3%" y="-8%" width="106%" height="116%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="e"/>
+          <feDisplacementMap in="SourceGraphic" in2="e" scale="1.6" result="d"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.03 0.07" numOctaves="4" seed="11" result="n"/>
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 .55  0 0 0 0 .24  0 0 0 0 .07  0 0 0 2.2 -1.05" result="rust"/>
+          <feComposite in="rust" in2="d" operator="in" result="rr"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.9" numOctaves="2" seed="5" result="s"/>
+          <feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 3.25" result="sc"/>
+          <feComposite in="d" in2="sc" operator="out" result="scr"/>
+          <feMerge><feMergeNode in="scr"/><feMergeNode in="rr"/></feMerge>
+        </filter>
+        <filter id="glowO"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <clipPath id="plateClip"><path d="M22 2H678L698 22V268L678 288H22L2 268V22Z"/></clipPath>
       </defs>
-      <rect x="60" y="20" width="440" height="210" rx="95" fill="none" stroke="#1d2738" stroke-width="22"/>
-      <rect class="belt" x="60" y="20" width="440" height="210" rx="95" fill="none" stroke="#3b4d6b" stroke-width="22" stroke-dasharray="14 16"/>
-      <rect x="49" y="9" width="462" height="232" rx="106" fill="none" stroke="#6fe3ff" stroke-width="2" opacity=".5" filter="url(#gl)"/>
-      <g filter="url(#gl)">
-        <circle cx="190" cy="20" r="15" fill="#ffb629"/><circle cx="190" cy="20" r="6" fill="#0b0e14"/>
-        <circle cx="500" cy="125" r="15" fill="#6fe3ff"/><circle cx="500" cy="125" r="6" fill="#0b0e14"/>
-        <circle cx="350" cy="230" r="15" fill="#ff5d73"/><circle cx="350" cy="230" r="6" fill="#0b0e14"/>
-        <circle cx="60" cy="125" r="15" fill="#9bff6f"/><circle cx="60" cy="125" r="6" fill="#0b0e14"/>
+      <path d="M22 2H678L698 22V268L678 288H22L2 268V22Z" fill="url(#lgPlate)" stroke="#6a7078" stroke-width="2"/>
+      <path d="M30 10H670L690 30V260L670 280H30L10 260V30Z" fill="none" stroke="#2f3338" stroke-width="2"/>
+      <g clip-path="url(#plateClip)"><rect x="0" y="268" width="700" height="22" fill="url(#haz)" opacity=".9"/><rect x="0" y="266" width="700" height="3" fill="#0a0b0d"/></g>
+      <g fill="#8d9298"><circle cx="26" cy="26" r="4"/><circle cx="674" cy="26" r="4"/><circle cx="26" cy="246" r="4"/><circle cx="674" cy="246" r="4"/></g>
+      <g transform="translate(350 64)" filter="url(#glowO)">
+        <circle r="46" fill="#121417" stroke="#3a3f45" stroke-width="9"/>
+        <circle class="belt" r="46" fill="none" stroke="#ffd23c" stroke-width="3.5" stroke-dasharray="11 9"/>
+        <path d="M0-30 L6-6 L30 0 L6 6 L0 30 L-6 6 L-30 0 L-6-6Z" fill="url(#lgOr)" stroke="#2a1608" stroke-width="2"/>
+        <circle r="5" fill="#14161a" stroke="#ffd23c" stroke-width="2"/>
+        <g fill="#fff6c9"><path d="M-3-57 L5-50 L-3-43 L-1-50Z" transform="rotate(0)"/><path d="M-3-57 L5-50 L-3-43 L-1-50Z" transform="rotate(90)"/><path d="M-3-57 L5-50 L-3-43 L-1-50Z" transform="rotate(180)"/><path d="M-3-57 L5-50 L-3-43 L-1-50Z" transform="rotate(270)"/></g>
       </g>
-      <text x="280" y="122" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="68" fill="url(#gt)" stroke="#5a2f00" stroke-width="2" paint-order="stroke" letter-spacing="4">BELT</text>
-      <text x="280" y="170" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="44" fill="#e8ecf4" stroke="#0b0e14" stroke-width="3" paint-order="stroke" letter-spacing="6">SURVIVORS</text>
+      <g filter="url(#worn)">
+        <text x="350" y="205" text-anchor="middle" textLength="600" lengthAdjust="spacingAndGlyphs" font-family="Rajdhani,'Barlow Condensed','Arial Narrow',Impact,sans-serif" font-weight="700" font-size="104" fill="url(#lgSteel)" stroke="#07080a" stroke-width="7" paint-order="stroke" stroke-linejoin="round">RUSTWATCH</text>
+      </g>
+      <g font-family="Rajdhani,'Arial Narrow',sans-serif" font-weight="700" font-size="19" letter-spacing="7" fill="#f08a24" text-anchor="middle">
+        <rect x="70" y="236" width="150" height="2" fill="#f08a24" opacity=".7"/><rect x="480" y="236" width="150" height="2" fill="#f08a24" opacity=".7"/>
+        <text x="350" y="243">OBROŃ OBWÓD</text>
+      </g>
     </svg>
     <p class="sub">Najemni strażnicy patrolują tor wokół Twojej bazy. Odpieraj na zmianę fale zombie i szabrowników przez 10 fal.</p>
     <div id="maps"></div>
@@ -58,7 +80,7 @@
 
   <div id="brief" class="ov hide">
     <div class="in">
-      <h2>Belt Survivors — brief v1</h2>
+      <h2>Rustwatch — brief v1</h2>
       <p><b>Pitch:</b> tower defense po apokalipsie: strażnicy nie stoją w miejscu, tylko patrolują pętlę taśmy wokół bazy na środku. Kupujesz strażników, scalasz podobnych w mocniejszych, a po każdej fali wybierasz 1 z 3 kart ulepszeń, jak w survivorsach.</p>
       <h3>Pętla gry (ok. 10 min)</h3>
       <ul><li>Wrogowie idą ze wszystkich stron do rdzenia. Zabici dają złoto.</li>

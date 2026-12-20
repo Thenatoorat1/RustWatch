@@ -1,6 +1,6 @@
-# Belt Survivors
+# Rustwatch
 
-Prototyp gry HTML5: wieżyczki jadące po pętli taśmociągu, scalanie jednostek, fale wrogów i karty ulepszeń.
+Prototyp gry HTML5 (dawniej Belt Survivors): obrona bazy przed falami zombie i szabrowników. Strażnicy patrolują tor wokół bazy, scalasz ich w mocniejszych, a po każdej fali wybierasz kartę ulepszenia.
 Bez budowania: otwórz `index.html` (najlepiej przez serwer, np. `python3 -m http.server`).
 
 ## Struktura

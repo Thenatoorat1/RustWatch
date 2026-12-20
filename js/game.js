@@ -503,7 +503,7 @@ $('toMenu').onclick=()=>{refreshMenuBoard();$('end').classList.add('hide');$('me
 $('openBrief').onclick=()=>$('brief').classList.remove('hide');
 $('closeBrief').onclick=()=>$('brief').classList.add('hide');
 
-$('ver').textContent='Wersja '+window.VERSION;document.title='Belt Survivors v'+window.VERSION;
+$('ver').textContent='Wersja '+window.VERSION;document.title='Rustwatch v'+window.VERSION;
 buildMaps();
 buildBar();
 layout();
