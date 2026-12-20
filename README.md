@@ -39,3 +39,6 @@ Nowa mapa Osada: nierówny tor (wielokąt wygładzony), duża baza z kilku budyn
 
 ## v0.14.0
 Renderer WebGL2 (PixiJS 8, js/vendor/pixi.min.js, js/gl.js): cienie rzucane (miękkie/ostre), pogoda z cząsteczkami (deszcz z błyskawicami, burza pyłowa, mgła), poświata ognisk, winieta. Menu ustawień grafiki (⚙): jakość auto/niska/średnia/wysoka/własna, cienie, pogoda, światła, winieta, cząsteczki, rozdzielczość, limit FPS; zapamiętywane w localStorage, auto obniża jakość przy spadku FPS. Fallback: Canvas 2D, gdy WebGL2 niedostępny.
+
+## v0.14.1
+Barykady w 8 kierunkach (klawisz R / przycisk ⟳ nad slotem barykady), nowy sprite pionowy.
