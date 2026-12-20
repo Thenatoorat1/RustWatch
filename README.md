@@ -57,3 +57,6 @@ Wydajność: na ekranach Retina ustawienie rozdzielczości mnożyło się przez 
 
 ## 0.16.3
 Dźwięk efektów przez WebAudio (bufory zamiast nowego elementu Audio na każdy strzał), rzadsze dźwięki strzału/trafienia, błysk trafienia przez tint zamiast zmiany blendMode, podpowiedź przy niskim FPS.
+
+## 0.16.4
+Diagnostyka w ustawieniach grafiki (wrogowie, pociski, fx, obiekty sceny, czas logiki i renderu, preset, res, dpr, pamięć). Tryb Canvas 2D: usunięto ctx.filter (brightness/sepia) przy błysku wroga i uszkodzonej barykadzie, bo wymusza wolne renderowanie programowe.

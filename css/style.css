@@ -150,4 +150,4 @@ body.gl2d #gl{display:none}
 #bRot:hover,#bSty:hover{border-color:var(--or)}
 .hide #bRot,#ui.hide #bRot,#ui.hide #bSty{display:none!important}
 #gfx{z-index:11}#pm input[type=range]{width:180px;accent-color:#f08a24}#pm .in>button{margin-top:4px}
-#fpsC{position:absolute;left:8px;bottom:150px;z-index:5;font:700 13px Rajdhani,system-ui;background:rgba(10,11,13,.7);padding:2px 8px;border:1px solid #444;pointer-events:none}
+#fpsC{white-space:pre;position:absolute;left:8px;bottom:150px;z-index:5;font:700 13px Rajdhani,system-ui;background:rgba(10,11,13,.7);padding:2px 8px;border:1px solid #444;pointer-events:none}
