@@ -120,7 +120,10 @@ function buildPathCache(){
  const x=c.getContext('2d');x.translate(-x0,-y0);
  const trace=()=>{x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.lineJoin='round';x.lineCap='round'};
  trace();x.strokeStyle='rgba(38,26,14,.5)';x.lineWidth=60;x.shadowColor='rgba(38,26,14,.8)';x.shadowBlur=16;x.stroke();x.shadowBlur=0;
- x.save();trace();x.strokeStyle=x.createPattern(dirtTile(),'repeat');x.lineWidth=52;x.stroke();
+ x.save();const ta=Assets.img('path_a'),tb=Assets.img('path_b');
+ trace();x.strokeStyle=x.createPattern(ta||dirtTile(),'repeat');x.lineWidth=52;x.stroke();
+ if(tb){trace();x.globalAlpha=.35;x.strokeStyle=x.createPattern(tb,'repeat');x.lineWidth=40;x.stroke();x.globalAlpha=1}
+ trace();x.strokeStyle='rgba(130,95,50,.22)';x.lineWidth=52;x.stroke();
  trace();x.strokeStyle='rgba(255,235,190,.10)';x.lineWidth=26;x.stroke();
  trace();x.strokeStyle='rgba(30,20,10,.22)';x.lineWidth=52;x.setLineDash([2,9]);x.stroke();x.restore();
  pathCv=c;pathBox=[x0,y0];

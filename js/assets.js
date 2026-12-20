@@ -5,13 +5,14 @@ window.Assets=(()=>{
   for(let i=0;i<6;i++)names.push('unit_'+i);   // Strzelec, Karabin, Snajper, Moździerz, Mróz, Piła
   for(let i=0;i<10;i++)names.push('enemy_'+i); // Pełzak ... Boss
   for(const n of ['sedan','sedan2','pickup','pickup2','trailer','crates','crates2','sandbag','fence','tent','bunker','hut','hut2','hangar','genny','tank','barrier','busstop','tarp','fence2','fire','tree','tree2','dish','tower'])names.push('o_'+n);
+  names.push('path_a','path_b');
   const imgs={};
   function load(){
     return Promise.all(names.map(n=>new Promise(res=>{
       const im=new Image();
       im.onload=()=>{imgs[n]=im;res()};
       im.onerror=()=>res();           // brak pliku to nie błąd
-      im.src=n.startsWith('o_')?'assets/obj/'+n.slice(2)+'.png':'assets/'+n+(n==='bg'?'.jpg':'.png');
+      im.src=n.startsWith('o_')?'assets/obj/'+n.slice(2)+'.png':'assets/'+n+((n==='bg'||n.startsWith('path_'))?'.jpg':'.png');
     })));
   }
   return {load,img:n=>imgs[n]||null,names};

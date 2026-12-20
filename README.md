@@ -24,3 +24,6 @@ Nowy ekran startowy i logo w stylu ASHLINE, obiekty z arkuszy konceptu (pojazdy,
 
 ## v0.9.0
 Muzyka (menu + 2 utwory w grze, `assets/music/`), efekty dźwiękowe (`assets/sfx/`), przycisk głośnika (zapamiętuje wyciszenie). Dźwięki wygenerowane w Magnific.
+
+## v0.9.1
+Ścieżka pod torem używa tekstur z Adobe Firefly (assets/path_a.jpg, path_b.jpg).
