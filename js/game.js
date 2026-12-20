@@ -14,16 +14,16 @@ const UNITS=[
  {n:'Piła',     col:'#ff9a3c',range:62, rate:.25,dmg:4, cost:50,aura:1}
 ];
 const ENEMIES=[
- {n:'Pełzak',  hp:22, sp:40, r:9, col:'#7fb069',gold:3, arm:0},
- {n:'Biegacz', hp:13, sp:85, r:7, col:'#e0e36b',gold:3, arm:0},
- {n:'Grubas',  hp:75, sp:28, r:14,col:'#d98a5f',gold:6, arm:0},
- {n:'Pancerny',hp:110,sp:24, r:12,col:'#9aa7b8',gold:7, arm:2},
- {n:'Rój',     hp:7,  sp:62, r:5, col:'#f2a1d2',gold:2, arm:0},
- {n:'Skoczek', hp:32, sp:58, r:8, col:'#4fd1c5',gold:4, arm:0},
- {n:'Szarżer', hp:48, sp:98, r:9, col:'#ff6b6b',gold:5, arm:0},
- {n:'Tarcza',  hp:210,sp:20, r:15,col:'#5b7cfa',gold:10,arm:4},
- {n:'Guzik',   hp:65, sp:36, r:11,col:'#f2c94c',gold:6, arm:1},
- {n:'Boss',    hp:1500,sp:15,r:28,col:'#b4234a',gold:80,arm:3}
+ {n:'Pełzak',  hp:22, sp:40, r:9, col:'#7fb069',gold:3, arm:0,sz:84},
+ {n:'Biegacz', hp:13, sp:85, r:7, col:'#e0e36b',gold:3, arm:0,sz:84},
+ {n:'Grubas',  hp:75, sp:28, r:14,col:'#d98a5f',gold:6, arm:0,sz:100},
+ {n:'Pancerny',hp:110,sp:24, r:12,col:'#9aa7b8',gold:7, arm:2,sz:86},
+ {n:'Rój',     hp:7,  sp:62, r:5, col:'#f2a1d2',gold:2, arm:0,sz:78},
+ {n:'Skoczek', hp:32, sp:58, r:8, col:'#4fd1c5',gold:4, arm:0,sz:84},
+ {n:'Szarżer', hp:48, sp:98, r:9, col:'#ff6b6b',gold:5, arm:0,sz:86},
+ {n:'Tarcza',  hp:210,sp:20, r:15,col:'#5b7cfa',gold:10,arm:4,sz:90},
+ {n:'Guzik',   hp:65, sp:36, r:11,col:'#f2c94c',gold:6, arm:1,sz:84},
+ {n:'Boss',    hp:1500,sp:15,r:28,col:'#b4234a',gold:80,arm:3,sz:190}
 ];
 const CARDS=[
  {n:'Ostrzejsza amunicja',d:'+20% obrażeń wszystkich jednostek.',f:m=>m.dmg*=1.2},
@@ -42,8 +42,8 @@ const CARDS=[
 
 /* ---------- mapy i pas ---------- */
 const MAPS=[
- {n:'Bunkier',d:'Zwarty tor, 12 strażników',hw:215,hh:125,r:62,base:'base_0',bw:210,by:-4,reach:64,maxu:12},
- {n:'Przyczepa',d:'Długi tor, 14 strażników',hw:300,hh:100,r:100,base:'base_1',bw:340,by:6,reach:84,maxu:14},
+ {n:'Bunkier',d:'Zwarty tor, 12 strażników',hw:215,hh:125,r:62,base:'base_0',bw:210,by:-14,reach:64,maxu:12},
+ {n:'Przyczepa',d:'Długi tor, 14 strażników',hw:300,hh:100,r:100,base:'base_1',bw:250,by:-6,reach:84,maxu:14},
  {n:'Wieża ciśnień',d:'Okrągły tor, 10 strażników',hw:165,hh:165,r:165,base:'base_2',bw:150,by:-22,reach:54,maxu:10}
 ];
 let M=MAPS[0],pts=[],cum=[0],LEN=1;
@@ -74,7 +74,7 @@ let S=null,running=false,paused=false,speed=1,last=0,sel=null,hudT=0;
 
 function newState(){
  return {core:{hp:100},gold:90,bought:0,wave:0,state:'countdown',cd:3,
-  units:[],enemies:[],shots:[],fx:[],queue:[],spawnT:0,kills:0,
+  units:[],pend:[],enemies:[],shots:[],fx:[],queue:[],spawnT:0,kills:0,
   m:{dmg:1,rate:1,range:1,belt:1,gold:1,refund:0,slow:.45,splash:1,crit:0}};
 }
 const cost=(s,t)=>UNITS[t].cost+s.bought*4;
@@ -90,8 +90,8 @@ function addUnit(s,type,free){
 function buy(t){
  if(!running||paused||S.state==='over')return;
  const c=cost(S,t);
- if(S.gold<c||S.units.length>=MAXU)return;
- Sfx.play('buy');S.gold-=c;S.bought++;addUnit(S,t);updShop();
+ if(S.gold<c||S.units.length+S.pend.length>=MAXU)return;
+ Sfx.play('buy');S.gold-=c;S.bought++;S.pend.push(t);updShop();
 }
 function startWave(){
  S.wave++;S.state='wave';
@@ -143,6 +143,9 @@ function update(dt){
   s.spawnT-=dt;
   if(s.spawnT<=0){spawn(s.queue.pop());s.spawnT=Math.max(.2,.7-s.wave*.04)}
  }
+ // wystawianie kupionych strażników na punkcie startu
+ if(s.pend.length){let free=true;for(const u of s.units){const q=((u.d%LEN)+LEN)%LEN;if(Math.min(q,LEN-q)<95)free=false}
+  if(free){const t=s.pend.shift(),p=posAt(0);s.units.push({type:t,lvl:1,d:0,cd:.3,aim:0,x:p[0],y:p[1],flash:0});s.fx.push({x:p[0],y:p[1],r:26,t:.25,col:'#ffb629',ring:1})}}
  // wrogowie
  for(const e of s.enemies){
   const def=ENEMIES[e.k];
@@ -253,7 +256,7 @@ function updShop(){
  document.querySelectorAll('.buy').forEach(b=>{
   const i=+b.dataset.i,c=cost(S,i);
   b.lastChild.textContent=c+' zł';
-  b.disabled=!running||S.gold<c||S.units.length>=MAXU;
+  b.disabled=!running||S.gold<c||S.units.length+S.pend.length>=MAXU;
  });
 }
 function togglePause(){if(!running)return;paused=!paused;$('bP').textContent=paused?'Wznów':'Pauza'}
@@ -272,13 +275,21 @@ function draw(){
   for(let y=0;y<H;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}}
  if(!S)return;
  const now=performance.now()/1000;
- // tor patrolu (taśma)
+ // tor patrolu: linia ruchu ze strzałkami
  g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();
- g.lineJoin='round';g.lineCap='butt';
- g.strokeStyle='rgba(6,8,12,.7)';g.lineWidth=44;g.stroke();
- g.strokeStyle='#3a3f4c';g.lineWidth=36;g.stroke();
- g.strokeStyle='#585f70';g.lineWidth=30;g.setLineDash([9,13]);g.lineDashOffset=-(now*45*S.m.belt)%22;g.stroke();
+ g.lineJoin='round';g.lineCap='round';
+ g.strokeStyle='rgba(120,230,120,.14)';g.lineWidth=44;g.lineCap='butt';g.stroke();
+ g.strokeStyle='rgba(140,240,140,.55)';g.setLineDash([2,8]);g.lineDashOffset=0;g.stroke();g.lineCap='round';
+ g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=8;g.setLineDash([16,11]);g.lineDashOffset=-(now*45*S.m.belt)%27;g.stroke();
+ g.strokeStyle='#ffd23c';g.lineWidth=5;g.stroke();
  g.setLineDash([]);
+ const gap=48,off=(now*45*S.m.belt)%gap;
+ g.strokeStyle='#fff6c9';g.lineWidth=3;
+ for(let d=off;d<LEN;d+=gap){
+  const a=posAt(d-5),b=posAt(d+5),c=posAt(d),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+  g.save();g.translate(c[0],c[1]);g.rotate(ang);
+  g.beginPath();g.moveTo(-6,-7);g.lineTo(4,0);g.lineTo(-6,7);g.stroke();g.restore();
+ }
  // zasięg zaznaczonej
  if(sel&&S.units.includes(sel)){const st=uStat(sel);g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=1.5;g.beginPath();g.arc(sel.x,sel.y,st.range,0,7);g.stroke()}
  // elementy sortowane po y
@@ -289,12 +300,12 @@ function draw(){
   else{g.fillStyle='#1c2a3f';g.beginPath();g.arc(CX,CY,34,0,7);g.fill()}
  }});
  for(const e of S.enemies)list.push({y:e.y,f:()=>{
-  const d=ENEMIES[e.k],im=Assets.img('enemy_'+e.k),sz=d.r*5.4,bob=Math.sin(now*9+e.x*.05)*2;
-  shadow(e.x,e.y+sz*.3,d.r*1.2);
+  const d=ENEMIES[e.k],im=Assets.img('enemy_'+e.k),sz=d.sz||d.r*5.4,bob=Math.sin(now*9+e.x*.05)*2;
+  shadow(e.x,e.y+sz*.3,sz*.2);
   if(im){if(e.flash>0)g.filter='brightness(2)';spr(im,e.x,e.y,sz,e.face||1,bob);g.filter='none'}
   else{g.fillStyle=e.flash>0?'#fff':d.col;g.beginPath();g.arc(e.x,e.y,d.r,0,7);g.fill()}
-  if(e.slowT>0){g.strokeStyle='#6fe3ff';g.lineWidth=2;g.beginPath();g.ellipse(e.x,e.y+sz*.3,d.r*1.3,d.r*.5,0,0,7);g.stroke()}
-  if(e.hp<e.max){const w=Math.max(18,d.r*2);g.fillStyle='#000a';g.fillRect(e.x-w/2,e.y-sz*.5-4,w,4);g.fillStyle='#ff5d73';g.fillRect(e.x-w/2,e.y-sz*.5-4,w*e.hp/e.max,4)}
+  if(e.slowT>0){g.strokeStyle='#6fe3ff';g.lineWidth=2;g.beginPath();g.ellipse(e.x,e.y+sz*.3,sz*.25,sz*.08,0,0,7);g.stroke()}
+  if(e.hp<e.max){const w=Math.max(24,sz*.4);g.fillStyle='#000a';g.fillRect(e.x-w/2,e.y-sz*.5-4,w,4);g.fillStyle='#ff5d73';g.fillRect(e.x-w/2,e.y-sz*.5-4,w*e.hp/e.max,4)}
  }});
  for(const u of S.units)list.push({y:u.y,f:()=>{
   const b=UNITS[u.type],im=Assets.img('unit_'+u.type),sz=84,bob=Math.sin(now*8+u.d*.08)*2.2;
@@ -308,11 +319,19 @@ function draw(){
   for(let i=0;i<u.lvl;i++){g.beginPath();g.arc(u.x-(u.lvl-1)*5+i*10,u.y+sz*.3+14,3,0,7);g.fill()}
  }});
  list.sort((a,b)=>a.y-b.y);for(const it of list)it.f();
- // pasek HP bazy
- const bi2=Assets.img(M.base),bh=bi2?M.bw*bi2.height/bi2.width:60,hy=CY-bh/2+M.by-12,hw=Math.min(130,M.bw*.7),hp=S.core.hp/100;
- g.fillStyle='#000a';g.fillRect(CX-hw/2-2,hy-2,hw+4,12);
+ // pasek HP bazy (nad torem)
+ const hy=CY-M.hh-(M.hh>150?74:48),hw=150,hp=S.core.hp/100;
+ g.fillStyle='rgba(0,0,0,.6)';g.fillRect(CX-hw/2-3,hy-3,hw+6,14);
  g.fillStyle=hp>.4?'#6fe3ff':'#ff5d73';g.fillRect(CX-hw/2,hy,hw*Math.min(1,hp),8);
- g.fillStyle='#e8ecf4';g.font='bold 11px system-ui';g.textAlign='center';g.textBaseline='bottom';g.fillText('BAZA '+Math.ceil(S.core.hp),CX,hy-3);
+ g.fillStyle='#e8ecf4';g.font='bold 13px system-ui';g.textAlign='center';g.textBaseline='bottom';g.fillText(M.n.toUpperCase()+'  '+Math.ceil(S.core.hp)+' / 100',CX,hy-5);
+ // miejsce wystawiania strażników
+ {const sp=posAt(0),bounce=Math.sin(now*5)*4,x=sp[0],y=sp[1]-26+bounce;
+  {const cx=sp[0],cy=sp[1],q=19;g.strokeStyle='#ffd23c';g.lineWidth=3;
+   for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){g.beginPath();g.moveTo(cx+sx*q,cy+sy*(q-8));g.lineTo(cx+sx*q,cy+sy*q);g.lineTo(cx+sx*(q-8),cy+sy*q);g.stroke()}}
+  g.fillStyle='#ffb629';g.strokeStyle='#0b0e14';g.lineWidth=3;
+  g.beginPath();g.moveTo(x,y+14);g.lineTo(x-12,y-4);g.lineTo(x-4,y-4);g.lineTo(x-4,y-16);g.lineTo(x+4,y-16);g.lineTo(x+4,y-4);g.lineTo(x+12,y-4);g.closePath();g.stroke();g.fill();
+  g.fillStyle='#ffb629';g.font='bold 12px system-ui';g.textAlign='center';g.textBaseline='bottom';
+  g.fillText('START'+(S.pend.length?' x'+S.pend.length:''),x,y-18);}
  // efekty
  for(const f of S.fx){
   g.globalAlpha=Math.max(0,f.t/.25);g.strokeStyle=f.col;g.fillStyle=f.col;g.lineWidth=2;
@@ -326,9 +345,9 @@ function draw(){
  g.shadowColor='#000';g.shadowBlur=4;
  g.fillStyle='#ffb629';g.fillText('Złoto: '+S.gold,14,12);
  g.fillStyle='#e8ecf4';g.fillText('Fala '+Math.max(1,S.wave)+' / '+LASTWAVE,14,36);
- g.fillStyle='#c5d0e4';g.font='14px system-ui';g.fillText('Strażnicy: '+S.units.length+' / '+MAXU,14,62);
- if(S.state==='countdown'&&S.cd>0&&!S.banner){g.textAlign='center';g.fillStyle='#e8ecf4';g.font='bold 26px system-ui';g.fillText('Następna fala za '+Math.ceil(S.cd),CX,70)}
- if(S.banner){g.globalAlpha=Math.min(1,S.banner.t);g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffb629';g.font='900 50px Impact,system-ui';g.fillText(S.banner.txt,CX,CY-215);g.globalAlpha=1}
+ g.fillStyle='#c5d0e4';g.font='14px system-ui';g.fillText('Strażnicy: '+(S.units.length+S.pend.length)+' / '+MAXU,14,62);
+ if(S.state==='countdown'&&S.cd>0&&!S.banner){g.textAlign='center';g.fillStyle='#e8ecf4';g.font='bold 26px system-ui';g.fillText('Następna fala za '+Math.ceil(S.cd),CX,H-44)}
+ if(S.banner){g.globalAlpha=Math.min(1,S.banner.t);g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffb629';g.font='900 50px Impact,system-ui';g.fillText(S.banner.txt,CX,H-62);g.globalAlpha=1}
  g.shadowBlur=0;
  if(paused){g.fillStyle='#000a';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='bold 44px system-ui';g.fillText('PAUZA',CX,CY)}
 }
