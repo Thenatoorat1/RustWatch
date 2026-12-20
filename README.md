@@ -27,3 +27,6 @@ Muzyka (menu + 2 utwory w grze, `assets/music/`), efekty dźwiękowe (`assets/sf
 
 ## v0.9.1
 Ścieżka pod torem używa tekstur z Adobe Firefly (assets/path_a.jpg, path_b.jpg).
+
+## v0.10.0
+Pathfinding wrogów (siatka + Dijkstra, omijanie przeszkód i barykad), zabijanie zablokowanych wrogów po ok. 5 s, zoom kółkiem myszy / pinch / klawisze +, -, 0, prawy przycisk przesuwa widok, krzewy i drzewa, cienie rzucane, pogoda (deszcz, burza pyłowa, mgła).
