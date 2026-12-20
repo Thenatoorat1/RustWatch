@@ -146,6 +146,6 @@ body.gl2d #gl{display:none}
 .ov{z-index:10}
 #ui{z-index:2}
 #gear,#gearM{z-index:12}
-#bRot{position:fixed;height:26px;padding:0;font:700 14px Rajdhani,system-ui;background:linear-gradient(#25282c,#141618);border:1.5px solid #5a5f66;color:#ffd23c;cursor:pointer;pointer-events:auto;z-index:6;border-radius:0}
-#bRot:hover{border-color:var(--or)}
-.hide #bRot,#ui.hide #bRot{display:none!important}
+#bRot,#bSty{position:fixed;height:26px;padding:0;font:700 14px Rajdhani,system-ui;background:linear-gradient(#25282c,#141618);border:1.5px solid #5a5f66;color:#ffd23c;cursor:pointer;pointer-events:auto;z-index:6;border-radius:0}
+#bRot:hover,#bSty:hover{border-color:var(--or)}
+.hide #bRot,#ui.hide #bRot,#ui.hide #bSty{display:none!important}

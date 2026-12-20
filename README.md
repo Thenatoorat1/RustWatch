@@ -42,3 +42,6 @@ Renderer WebGL2 (PixiJS 8, js/vendor/pixi.min.js, js/gl.js): cienie rzucane (mi�
 
 ## v0.14.1
 Barykady w 8 kierunkach (klawisz R / przycisk ⟳ nad slotem barykady), nowy sprite pionowy.
+
+## 0.15.0
+Barykady: 4 orientacje (poziom, pion, 2 skosy izometryczne) x 3 style (worki, płot, zapora); klawisz R obraca, T zmienia styl. Brakujące widoki poziom/pion czekają na grafiki z Firefly (sprite w assets/wall/{sand,fence,jersey}_{h,v}.png, wczytywane automatycznie).

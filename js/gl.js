@@ -131,9 +131,8 @@ window.GL=(()=>{
     o.s.position.set(q.x,q.y+sz*.3);o.s.rotation=q.face*ez*Math.PI/2*.92;o.s.scale.set(q.face*sz/t.width,sz/t.height);o.s.alpha=Math.max(0,1-Math.max(0,q.t-.45)/.35);o.s.zIndex=q.y-1;
   }
   function wall(w,ctx){
-    const an=((w.ang%Math.PI)+Math.PI)%Math.PI,P_=Math.PI;let nm,flip=1;
-    if(an<P_/8||an>7*P_/8)nm=w.v?'w_jersey':'w_horiz';else if(Math.abs(an-P_/2)<P_/8)nm='w_vert';else{nm=w.v?'w_bagA':'w_bagB';flip=(an<P_/2)?1:-1}
-    const t=T(nm);if(!t)return;const ww=nm==='w_jersey'?112:nm==='w_vert'?84:104,wh=ww*t.height/t.width;
+    const ws=window.wallSprite(w),nm=ws.nm,flip=ws.flip;
+    const t=T(nm);if(!t)return;const ww=ws.ww,wh=ww*t.height/t.width;
     let o=pool.w.get(w);if(o&&o.nm!==nm){o.s.destroy();o.sh.destroy();pool.w.delete(w);o=null}if(!o){o={s:new PIXI.Sprite(t),sh:new PIXI.Sprite(t)};o.s.anchor.set(.5,1);o.sh.anchor.set(.5,1);o.sh.tint=0;o.sh.alpha=.34;ents.addChild(o.s);shadowL.addChild(o.sh);o.nm=nm;pool.w.set(w,o)}
     o.seen=ctx.fr;o.s.position.set(w.x,w.y+14);o.s.scale.set(flip*ww/t.width,wh/t.height);o.s.zIndex=w.y;o.s.tint=w.hp/w.max<.5?0xb9a58f:0xffffff;
     setM(o.sh,flip*ww/t.width,0,-.75*wh/t.height*flip,-.38*wh/t.height,w.x,w.y+12);
