@@ -139,7 +139,7 @@ function buildGfxUI(){
  ['gShadow','gWeather','gGlow','gVig','gPart','gRes','gFps'].forEach(id=>$v(id).onchange=custom);
  const open=()=>{sync();$('gfx').classList.remove('hide');if(running&&!paused){togglePause();$('gfx').dataset.p=1}};
  const close=()=>{$('gfx').classList.add('hide');if($('gfx').dataset.p){$('gfx').dataset.p='';if(paused)togglePause()}};
- $('gear').onclick=open;$('gearM').onclick=open;$('gfxClose').onclick=close;
+ $('gear').onclick=()=>openPm();$('gearM').onclick=open;$('pmGfx').onclick=open;$('gfxClose').onclick=close;
 }
 let mapSel=0;const MAXW=8,UPC=[40,70,110];let wallMode=false,hov=null,lastType=0,BOX={bx:600,by0:400,by1:330};
 const wallCost=()=>25+5*S.walls.length;
@@ -470,6 +470,8 @@ function buildBar(){
   b.onmouseleave=()=>$('tip').classList.add('hide');sh.appendChild(b)}
  $('bUp').onclick=upgrade;$('bRot').onclick=()=>rotWall(1);$('bSty').onclick=styWall;wallUI();
  $('bP').onclick=togglePause;
+ $('pmRes').onclick=closePm;$('vM').oninput=e=>Sfx.setVol('m',e.target.value/100);$('vS').oninput=e=>{Sfx.setVol('s',e.target.value/100)};$('vS').onchange=()=>Sfx.play('click');
+ $('pmMenu').onclick=()=>{const b=$('pmMenu');if(b.textContent!=='Na pewno? Postęp przepadnie'){b.textContent='Na pewno? Postęp przepadnie';return}$('pm').classList.add('hide');$('pm').dataset.p='';paused=false;$('bP').textContent='Pauza';running=false;Sfx.music('menu');refreshMenuBoard();$('menu').classList.remove('hide')};
  const upM=()=>{$('bM').textContent=Sfx.muted?'🔇 Dźwięk: wył.':'🔊 Dźwięk: wł.';$('spk').textContent=Sfx.muted?'🔇':'🔊'};
  $('bM').onclick=()=>{Sfx.toggle();upM()};$('spk').onclick=()=>{Sfx.toggle();upM()};upM();
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.ov button'))Sfx.play('click')});
@@ -525,6 +527,9 @@ function updShop(){
  });
  updHud();
 }
+function openPm(){if(!running||S.state==='over')return;const pm=$('pm');if(!pm.classList.contains('hide'))return;
+ pm.dataset.p=paused?'':1;if(!paused)togglePause();const v=Sfx.vol;$('vM').value=Math.round(v.m*100);$('vS').value=Math.round(v.s*100);$('pmMenu').textContent='Menu główne';pm.classList.remove('hide')}
+function closePm(){const pm=$('pm');pm.classList.add('hide');if(pm.dataset.p){pm.dataset.p='';if(paused)togglePause()}}
 function togglePause(){if(!running)return;paused=!paused;$('bP').textContent=paused?'Wznów':'Pauza'}
 function layout(){
  const wr=$('wrap'),cw=wr.clientWidth||960,ch=wr.clientHeight||600,dpr=Math.min(2,window.devicePixelRatio||1);
@@ -733,7 +738,8 @@ function draw(){
   else if(wz.type==='dust'){g.fillStyle='rgba(150,110,60,.32)';g.fillRect(0,0,W,H);g.fillStyle='rgba(210,170,110,.35)';
    for(let i=0;i<90;i++){const x=((i*173.3)+now*380)%(W+80)-40,y=((i*67.1)+Math.sin(now+i)*30)%(H),r=1+(i%3);g.fillRect(x,y,r*3,r)}}
   else{const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'rgba(190,195,200,.34)');gr.addColorStop(.5,'rgba(170,175,180,.22)');gr.addColorStop(1,'rgba(190,195,200,.34)');g.fillStyle=gr;g.fillRect(0,0,W,H);
-   for(let i=0;i<6;i++){const x=((i*260)+now*14)%(W+400)-200,y=H*(.15+.14*i);const rg=g.createRadialGradient(x,y,10,x,y,200);rg.addColorStop(0,'rgba(220,225,230,.18)');rg.addColorStop(1,'rgba(220,225,230,0)');g.fillStyle=rg;g.fillRect(x-200,y-200,400,400)}}
+   if(!window.__fogC){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),rg=x.createRadialGradient(64,64,4,64,64,64);rg.addColorStop(0,'rgba(220,225,230,.3)');rg.addColorStop(1,'rgba(220,225,230,0)');x.fillStyle=rg;x.fillRect(0,0,128,128);window.__fogC=c}
+   for(let i=0;i<4;i++){const x=((i*330)+now*14)%(W+400)-200,y=H*(.15+.2*i);g.drawImage(window.__fogC,x-200,y-200,400,400)}}
   g.restore();
   const lb={rain:'DESZCZ',dust:'BURZA PYŁOWA',fog:'MGŁA'}[wz.type];g.font='700 14px Rajdhani,system-ui';g.fillStyle='#cfd6dd';g.textAlign='center';g.textBaseline='top';g.globalAlpha=Math.max(0,k);g.fillText('POGODA: '+lb,cam.cw/2,34);g.globalAlpha=1}}
  if(wallMode){g.textAlign='center';g.textBaseline='top';g.font='700 16px Rajdhani,system-ui';g.fillStyle='#ffd23c';g.shadowColor='#000';g.shadowBlur=6;g.fillText('BARYKADA: kliknij poza torem, aby postawić (Esc / PPM - anuluj)',cam.cw/2,10);g.shadowBlur=0}
@@ -803,8 +809,8 @@ C.addEventListener('pointermove',ev=>{if(!cam)return;const r=C.getBoundingClient
 C.addEventListener('contextmenu',ev=>{ev.preventDefault();wallMode=false});
 addEventListener('pointermove',dragMove);addEventListener('pointerup',dragEnd);addEventListener('pointercancel',()=>{if(drag){if(drag.gh)drag.gh.remove();drag=null}});
 addEventListener('keydown',e=>{
- if(e.code==='Space'){e.preventDefault();togglePause();return}
- if(e.code==='Escape'){wallMode=false;return}
+ if(e.code==='Space'){e.preventDefault();if($('pm').classList.contains('hide'))togglePause();return}
+ if(e.code==='Escape'){wallMode=false;if(!$('gfx').classList.contains('hide'))$('gfxClose').click();else if(!$('pm').classList.contains('hide'))closePm();else openPm();return}
  if(e.code==='KeyR'){rotWall(e.shiftKey?-1:1);return}
  if(e.code==='KeyT'){styWall();return}
  const n=+e.key;if(n>=1&&n<=6)buy(n-1);if(n===7&&S&&running&&!paused&&S.walls.length<MAXW&&S.gold>=wallCost()){wallMode=!wallMode}

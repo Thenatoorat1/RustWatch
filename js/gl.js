@@ -85,7 +85,7 @@ window.GL=(()=>{
     rainC=new PIXI.Container();dustC=new PIXI.Container();fogC=new PIXI.Container();
     for(let i=0;i<260;i++){const s=new PIXI.Sprite(TX.rain);s.anchor.set(.5,0);s.rotation=.22;rainC.addChild(s)}
     for(let i=0;i<200;i++){const s=new PIXI.Sprite(TX.dust);s.anchor.set(.5);s.scale.set(.6+(i%3)*.5);dustC.addChild(s)}
-    for(let i=0;i<8;i++){const s=new PIXI.Sprite(TX.fog);s.anchor.set(.5);s.scale.set(3.5);fogC.addChild(s)}
+    for(let i=0;i<2;i++){const s=new PIXI.Sprite(TX.fog);s.anchor.set(.5);s.scale.set(4.4);fogC.addChild(s)}
     flashS=new PIXI.Graphics().rect(0,0,cw||960,ch||600).fill(0xffffff);flashS.alpha=0;
     vig=new PIXI.Sprite(TX.vig);vig.width=cw;vig.height=ch;
     screen.addChild(veil,fogC,dustC,rainC,flashS,vig);
@@ -170,7 +170,7 @@ window.GL=(()=>{
       else if(wz.type==='dust'){veil.tint=0xd8b27c;veil.blendMode='multiply';veil.alpha=.6*k;
         const n=Math.floor(dustC.children.length*mult);for(let i=0;i<dustC.children.length;i++){const s=dustC.children[i];s.visible=i<n;if(i<n){s.alpha=k;s.position.set(((i*173.3)+now*520)%(W+120)-60,((i*67.1)+Math.sin(now*1.3+i)*40+i*5)%H)}}}
       else{veil.tint=0xcfd4d9;veil.blendMode='normal';veil.alpha=.2*k;
-        for(let i=0;i<fogC.children.length;i++){const s=fogC.children[i];s.alpha=k*.9;s.position.set(((i*300)+now*18)%(W+700)-350,H*(.12+.12*i)+Math.sin(now*.3+i)*20)}}
+        const nf=mult<.6?1:2;for(let i=0;i<fogC.children.length;i++){const s=fogC.children[i];s.visible=i<nf;if(i<nf){s.alpha=k*.9;s.position.set(((i*700)+now*18)%(W+900)-450,H*(.3+.4*i)+Math.sin(now*.3+i)*20)}}}
     }
     if(lightning.t>0){lightning.t-=1/60;flashS.alpha=Math.max(0,lightning.t/.35)*.45*(lightning.t>.2?1:Math.random())}else flashS.alpha=0;
     app.renderer.render({container:app.stage});

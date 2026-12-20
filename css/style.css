@@ -133,9 +133,9 @@ body.gl2d #gl{display:none}
 #gear{top:8px;left:50%;margin-left:-19px}
 #gearM{top:10px;right:60px;width:44px;height:44px}
 #gear:hover,#gearM:hover{border-color:var(--or)}
-#gfx .in{display:flex;flex-direction:column;gap:8px;min-width:min(380px,92vw);background:#14161a;border:1.5px solid #5a5f66;padding:16px 20px}
-#gfx h2{margin:0 0 4px;color:var(--or2);letter-spacing:.12em}
-#gfx label{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:16px;color:var(--ink)}
+#gfx .in,#pm .in{display:flex;flex-direction:column;gap:8px;min-width:min(380px,92vw);background:#14161a;border:1.5px solid #5a5f66;padding:16px 20px}
+#gfx h2,#pm h2{margin:0 0 4px;color:var(--or2);letter-spacing:.12em}
+#gfx label,#pm label{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:16px;color:var(--ink)}
 #gfx select{background:#1d2024;color:var(--ink);border:1px solid #5a5f66;padding:4px 8px;font:inherit}
 #gfx input[type=checkbox]{width:20px;height:20px}
 #gfx .cu:disabled{opacity:.4}
@@ -149,3 +149,4 @@ body.gl2d #gl{display:none}
 #bRot,#bSty{position:fixed;height:26px;padding:0;font:700 14px Rajdhani,system-ui;background:linear-gradient(#25282c,#141618);border:1.5px solid #5a5f66;color:#ffd23c;cursor:pointer;pointer-events:auto;z-index:6;border-radius:0}
 #bRot:hover,#bSty:hover{border-color:var(--or)}
 .hide #bRot,#ui.hide #bRot,#ui.hide #bSty{display:none!important}
+#gfx{z-index:11}#pm input[type=range]{width:180px;accent-color:#f08a24}#pm .in>button{margin-top:4px}
