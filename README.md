@@ -33,3 +33,6 @@ Pathfinding wrogów (siatka + Dijkstra, omijanie przeszkód i barykad), zabijani
 
 ## v0.11.0 / v0.12.0
 Animacje (nogi wg kierunku trasy, tułów obraca się do celu, odrzut zależny od broni, kołysanie, atak i upadek wrogów). Barykady ze sprite'ów (worki z piaskiem, bariera betonowa) zależnie od kąta, wieżyczki strażnicze z konceptu.
+
+## v0.13.0
+Nowa mapa Osada: nierówny tor (wielokąt wygładzony), duża baza z kilku budynków, 18 strażników, kamera bardziej oddalona.

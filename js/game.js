@@ -47,11 +47,24 @@ const CARDS=[
 const MAPS=[
  {n:'Bunkier',d:'Zwarty tor, 12 strażników',hw:215,hh:125,r:62,base:'base_0',bw:210,by:-14,reach:64,maxu:12},
  {n:'Przyczepa',d:'Długi tor, 14 strażników',hw:300,hh:100,r:100,base:'base_1',bw:250,by:-6,reach:84,maxu:14},
+ {n:'Osada',d:'Duża baza, nierówny tor, 18 strażników',hw:380,hh:230,r:0,base:'base_0',bw:0,by:0,reach:96,maxu:18,belt:1,
+  poly:[[-300,-160],[-40,-205],[300,-155],[365,20],[265,175],[40,125],[-150,205],[-345,120]],
+  sites:[[-320,-175],[335,-180],[345,150],[-345,150]],
+  cluster:[['bunker',0,22,170],['tent',-105,38,120],['hut',100,52,92],['genny',-58,88,72],['dish',72,-20,70],['hut2',-122,-30,80],['tower',150,-6,56]]},
  {n:'Wieża ciśnień',d:'Okrągły tor, 10 strażników',hw:165,hh:165,r:165,base:'base_2',bw:150,by:-22,reach:54,maxu:10}
 ];
 let M=MAPS[0],pts=[],cum=[0],LEN=1;
 function buildPath(m){
  pts=[];cum=[0];
+ if(m.poly){
+  let q=m.poly.map(p=>[CX+p[0],CY+p[1]]);
+  for(let it=0;it<4;it++){const n=[];for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length];n.push([.75*a[0]+.25*b[0],.75*a[1]+.25*b[1]],[.25*a[0]+.75*b[0],.25*a[1]+.75*b[1]])}q=n}
+  // równomierne próbkowanie co ok. 3 px
+  const raw=[];let acc=[0];for(let i=1;i<=q.length;i++){const a=q[i-1],b=q[i%q.length];acc.push(acc[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
+  const tot=acc[acc.length-1],N=Math.round(tot/3);let k=0;
+  for(let i=0;i<N;i++){const d=tot*i/N;while(acc[k+1]<d)k++;const a=q[k],b=q[(k+1)%q.length],f=(d-acc[k])/((acc[k+1]-acc[k])||1);pts.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}
+  for(let i=1;i<=pts.length;i++){const a=pts[i-1],c=pts[i%pts.length];cum.push(cum[i-1]+Math.hypot(c[0]-a[0],c[1]-a[1]))}
+  LEN=cum[cum.length-1];return}
  const R=m.r;
  const seg=(x1,y1,x2,y2)=>{const n=Math.ceil(Math.hypot(x2-x1,y2-y1)/3);for(let i=0;i<n;i++)pts.push([x1+(x2-x1)*i/n,y1+(y2-y1)*i/n])};
  const arc=(cx,cy,a0)=>{const n=Math.ceil(R*Math.PI/2/3);for(let i=0;i<n;i++){const a=a0+Math.PI/2*i/n;pts.push([cx+Math.cos(a)*R,cy+Math.sin(a)*R])}};
@@ -169,7 +182,8 @@ function buildPathCache(){
  trace();x.strokeStyle='rgba(30,20,10,.22)';x.lineWidth=52;x.setLineDash([2,9]);x.stroke();x.restore();
  pathCv=c;pathBox=[x0,y0];
 }
-function makeSites(){const a=M.hw-M.r,b=M.hh-M.r,d=(M.r+52)*.7071,o=[];for(const sx of[-1,1])for(const sy of[-1,1])o.push({x:CX+sx*(a+d),y:CY+sy*(b+d),u:null});return o}
+function makeSites(){
+ if(M.sites)return M.sites.map(p=>({x:CX+p[0],y:CY+p[1],u:null}));const a=M.hw-M.r,b=M.hh-M.r,d=(M.r+52)*.7071,o=[];for(const sx of[-1,1])for(const sy of[-1,1])o.push({x:CX+sx*(a+d),y:CY+sy*(b+d),u:null});return o}
 function inPoly(x,y){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 function wallOK(x,y){
  if(!S||S.walls.length>=MAXW)return false;
@@ -579,7 +593,8 @@ function draw(){
  const list=[];
  const bi=Assets.img(M.base);
  list.push({y:CY+30,f:()=>{
-  if(bi){const w=M.bw,h=w*bi.height/bi.width;shadow(CX,CY+h*.38+M.by,w*.42);g.drawImage(bi,CX-w/2,CY-h/2+M.by,w,h)}
+  if(M.cluster){}
+  else if(bi){const w=M.bw,h=w*bi.height/bi.width;shadow(CX,CY+h*.38+M.by,w*.42);g.drawImage(bi,CX-w/2,CY-h/2+M.by,w,h)}
   else{g.fillStyle='#1c2a3f';g.beginPath();g.arc(CX,CY,34,0,7);g.fill()}
  }});
  for(const e of S.enemies)list.push({y:e.y,f:()=>{
@@ -592,6 +607,7 @@ function draw(){
   if(e.slowT>0){g.strokeStyle='#6fe3ff';g.lineWidth=2;g.beginPath();g.ellipse(e.x,e.y+sz*.3,sz*.25,sz*.08,0,0,7);g.stroke()}
   if(e.hp<e.max||e.k===9)plate(e.x,e.y-sz*.5+2,d.n.toUpperCase(),d.arm?'◈'+d.arm:'',e.k<5?'#c0603a':'#d0443c',e.hp/e.max);
  }});
+ if(M.cluster)for(const c of M.cluster)list.push({y:CY+c[2],f:()=>{const im=Assets.img('o_'+c[0]);if(!im)return;const w=c[3],h=w*im.height/im.width,x=CX+c[1],y=CY+c[2];cast(im,x,y,w,h);shadow(x,y-3,w*.36);g.drawImage(im,x-w/2,y-h,w,h)}});
  for(const q of S.dying)list.push({y:q.y,f:()=>{
   const d=ENEMIES[q.k],im=Assets.img('enemy_'+q.k),sz=d.sz||d.r*5.4,e1=Math.min(1,q.t/.35),ez=1-Math.pow(1-e1,3);
   g.save();g.globalAlpha=Math.max(0,1-Math.max(0,q.t-.45)/.35);
