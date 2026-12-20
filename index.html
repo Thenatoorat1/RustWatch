@@ -14,6 +14,7 @@
   <canvas id="c" width="960" height="600"></canvas>
 
   <div id="ui" class="hide">
+    <button id="gear" title="Grafika">⚙</button>
     <div id="objs" class="panel">
       <div class="ph"><span class="ico">&#10022;</span><span>RUSTWATCH &mdash; <span id="oMap"></span></span><span class="chev" style="margin-left:auto;color:var(--or)">&#9662;</span></div>
       <div class="pt">CELE</div>
@@ -30,7 +31,7 @@
   </div>
 
   <div id="menu" class="ov">
-    <button id="spk" title="Dźwięk">🔊</button>
+    <button id="spk" title="Dźwięk">🔊</button><button id="gearM" title="Grafika">⚙</button>
     <svg id="logo" viewBox="0 0 900 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rustwatch">
       <defs>
         <filter id="grunge" x="-2%" y="-5%" width="104%" height="110%">
@@ -61,6 +62,20 @@
     <button id="openBrief" class="sec">Brief i zasady</button>
   </div>
 
+  <div id="gfx" class="ov hide"><div class="in">
+    <h2>Ustawienia grafiki</h2>
+    <div id="gfxInfo" class="sub"></div>
+    <label>Jakość<select id="gPreset"><option value="auto">Auto</option><option value="low">Niska</option><option value="medium">Średnia</option><option value="high">Wysoka</option><option value="custom">Własna</option></select></label>
+    <label>Renderer<select id="gRend"><option value="auto">Auto (WebGL2)</option><option value="2d">Canvas 2D</option></select></label>
+    <label>Cienie<select id="gShadow" class="cu"><option value="soft">Miękkie</option><option value="hard">Ostre</option><option value="off">Wyłączone</option></select></label>
+    <label>Pogoda<input id="gWeather" class="cu" type="checkbox"></label>
+    <label>Światła i poświata<input id="gGlow" class="cu" type="checkbox"></label>
+    <label>Winieta<input id="gVig" class="cu" type="checkbox"></label>
+    <label>Cząsteczki<select id="gPart" class="cu"><option value="high">Dużo</option><option value="med">Średnio</option><option value="low">Mało</option></select></label>
+    <label>Rozdzielczość<select id="gRes" class="cu"><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option></select></label>
+    <label>Limit FPS<select id="gFps" class="cu"><option value="60">60</option><option value="30">30</option></select></label>
+    <button id="gfxClose">Zamknij</button>
+  </div></div>
   <div id="brief" class="ov hide">
     <div class="in">
       <h2>Rustwatch — brief v1</h2>
@@ -95,6 +110,8 @@
 <script src="js/assets.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/scores.js"></script>
+<script src="js/vendor/pixi.min.js"></script>
+<script src="js/gl.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
