@@ -110,3 +110,10 @@ button{font:inherit;cursor:pointer}
 #wrap.portrait #tip{display:none}
 #wrap.portrait #sSub{font-size:11px}
 #wrap.portrait #sName{font-size:18px}
+
+#objs{background:linear-gradient(90deg,rgba(18,20,23,.6),rgba(18,20,23,.38));box-shadow:inset 0 0 0 1px rgba(10,11,13,.6),inset 0 0 0 2px rgba(90,95,101,.5),0 3px 10px rgba(0,0,0,.35)}
+#objs .ph{pointer-events:auto;cursor:pointer}
+#objs.min .pt,#objs.min .ob{display:none}
+#objs.min .ph{margin-bottom:3px;padding-bottom:3px;border-bottom-color:rgba(90,95,101,.4)}
+#objs.min .stats{margin-top:3px;padding-top:4px;border-top:0}
+#wavep{background:linear-gradient(90deg,rgba(18,20,23,.55),rgba(18,20,23,.7))}

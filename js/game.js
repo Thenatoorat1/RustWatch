@@ -124,7 +124,7 @@ function spawn(k){
  let t=1e9;
  if(dx>0)t=Math.min(t,(x1-CX)/dx);else if(dx<0)t=Math.min(t,(x0-CX)/dx);
  if(dy>0)t=Math.min(t,(y1-CY)/dy);else if(dy<0)t=Math.min(t,(y0-CY)/dy);
- t=Math.max(M.hw+130,Math.min(t,720));
+ t=Math.max(M.hw+130,Math.min(t,600));
  const x=CX+dx*t,y=CY+dy*t;
  const e=ENEMIES[k];
  const hp=e.hp*S.hpMul;
@@ -330,10 +330,13 @@ function layout(){
   if(portrait)top=R('wavep').bottom-wb.top+6;
   bot=wb.bottom-Math.min(R('bar').top,R('selp').top,R('ctl2').top)+6;
  }
- const bx=M.hw+75,by0=M.hh+125,by1=M.hh+70,bw=2*bx,bh=by0+by1,ah=Math.max(120,ch-top-bot);
- const sc=Math.min(cw/bw,ah/bh,1.7);
+ const bx=M.hw+(portrait?140:330),by0=M.hh+(portrait?170:260),by1=M.hh+(portrait?110:190),bw=2*bx,bh=by0+by1,ah=Math.max(120,ch-top-bot);
+ const sc=Math.min(cw/bw,ah/bh,1.3);
  cam={sc,dpr,cw,ch,ox:cw/2-CX*sc,oy:top+ah/2-(CY+(by1-by0)/2)*sc};
 }
+{const ph=$('objs').querySelector('.ph');let mn=null;try{mn=localStorage.getItem('rw-objs-min')}catch(_){}
+ const set=v=>{$('objs').classList.toggle('min',v);$('objs').querySelector('.chev').textContent=v?'▸':'▾';try{localStorage.setItem('rw-objs-min',v?'1':'0')}catch(_){}};
+ set(mn===null?innerHeight<560:mn==='1');ph.onclick=()=>set(!$('objs').classList.contains('min'))}
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,200));
 
 /* ---------- rysowanie ---------- */
