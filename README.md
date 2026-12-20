@@ -54,3 +54,6 @@ Cache-busting ?v=VERSION dla js/css/grafik (podbijaj w index.html przy każdej w
 
 ## 0.16.2
 Wydajność: na ekranach Retina ustawienie rozdzielczości mnożyło się przez DPR (średnia = pełny 2x), teraz średnia 0.6, niska 0.5; miękkie cienie rozmywane w pół rozdzielczości. Licznik FPS w ustawieniach grafiki. Brak wycieków obiektów (sprawdzone w teście 5 fal).
+
+## 0.16.3
+Dźwięk efektów przez WebAudio (bufory zamiast nowego elementu Audio na każdy strzał), rzadsze dźwięki strzału/trafienia, błysk trafienia przez tint zamiast zmiany blendMode, podpowiedź przy niskim FPS.

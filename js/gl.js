@@ -122,7 +122,7 @@ window.GL=(()=>{
     o.seen=ctx.fr;const bob=Math.sin(now*9+e.x*.05)*2,nd=Math.hypot(CX-e.x,CY-e.y),att=nd<M.reach+46,lg=att?Math.sin(now*16+e.x)*6:0;
     const ex=att?(CX-e.x)/nd*lg:0,ey=att?(CY-e.y)/nd*lg*.5:0,f=e.face||1;
     o.s.position.set(e.x+ex,e.y+sz*.3+ey+bob);o.s.rotation=Math.sin(now*7+e.x*.07)*.07+(att?Math.sin(now*16+e.x)*.12*f:0);
-    o.s.scale.set(f*sz/t.width,sz/t.height);o.s.zIndex=e.y;o.s.blendMode=e.flash>0?'add':'normal';
+    o.s.scale.set(f*sz/t.width,sz/t.height);o.s.zIndex=e.y;o.s.tint=e.flash>0?0xff9c8c:0xffffff;
     setM(o.sh,f*sz/t.width,0,-.75*sz/t.height*f,-.38*sz/t.height,e.x,e.y+sz*.32);
   }
   function dying(q,ctx){

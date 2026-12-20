@@ -86,7 +86,7 @@ function posAt(d){
 
 /* ---------- stan ---------- */
 let MAXU=12;const MAXLVL=4,LASTWAVE=10;
-let fpsA=0,fpsN=0;let S=null,running=false,paused=false,speed=1,last=0,sel=null,hudT=0;
+let fpsA=0,fpsN=0,fpsEma2=.016,lowT2=0,hinted=false;let S=null,running=false,paused=false,speed=1,last=0,sel=null,hudT=0;
 
 function newState(){
  return {weather:{type:null,t:0,dur:0,at:0},core:{hp:100,max:100},gold:90,bought:0,wave:0,state:'countdown',cd:3,
@@ -760,6 +760,7 @@ function loop(t){
   fpsEma+=(dt-fpsEma)*.05;
   if(fpsEma>1/34){lowT+=dt;if(lowT>4&&autoLevel!=='low'){autoLevel=autoLevel==='high'?'medium':'low';lowT=0;fpsEma=1/60;applyGfx();toast('Wykryto słabszą wydajność: jakość grafiki obniżona (auto)')}}else lowT=Math.max(0,lowT-dt)
  }
+ if(running&&!paused&&gfx.preset!=='auto'&&GLON&&dt>0){fpsEma2+=(Math.min(raw,.2)-fpsEma2)*.05;if(fpsEma2>1/24){lowT2+=dt;if(lowT2>8&&!hinted){hinted=true;toast('Niski FPS: w ⚙ wybierz jakość Średnia lub Niska albo Auto')}}else lowT2=Math.max(0,lowT2-dt)}
  requestAnimationFrame(loop);
 }
 
