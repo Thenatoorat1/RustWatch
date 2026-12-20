@@ -18,3 +18,6 @@ Numer wersji jest w `js/version.js` (jedno miejsce) i widać go na ekranie start
 
 ## v0.7.0
 Barykady (klawisz 7, poza torem, wrogowie je omijają i niszczą, naprawa za złoto), 4 wieżyczki w rogach (dodatkowi strażnicy, +25% zasięgu), płatne ulepszanie strażnika (★1-3) obok kart po fali, większy widok mapy.
+
+## v0.8.0
+Nowy ekran startowy i logo w stylu ASHLINE, obiekty z arkuszy konceptu (pojazdy, budynki, skrzynie, ogrodzenia) jako przeszkody omijane przez wrogów, wydeptana ścieżka pod torem patrolu. Obiekty: `assets/obj/`.

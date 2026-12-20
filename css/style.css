@@ -121,3 +121,6 @@ button{font:inherit;cursor:pointer}
 #bUp{position:absolute;right:8px;top:7px;pointer-events:auto;padding:3px 9px;font:700 12px Rajdhani,system-ui;letter-spacing:.08em;background:linear-gradient(#f08a24,#b8610f);color:#140c04;border:1.5px solid #ffcf8a;border-radius:0;cursor:pointer}
 #bUp:disabled{opacity:.45;cursor:not-allowed}
 .slot.act{border-color:#ffd23c;background:linear-gradient(#4a3a14,#1a1511)}
+
+#menu{background:radial-gradient(ellipse at center,rgba(8,9,11,.35),rgba(8,9,11,.88) 85%),linear-gradient(rgba(8,9,11,.35),rgba(8,9,11,.55)),url(../assets/bg.jpg) center/cover}
+#logo{width:min(760px,92vw);height:auto;filter:drop-shadow(0 6px 16px rgba(0,0,0,.8))}
