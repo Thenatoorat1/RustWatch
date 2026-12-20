@@ -10,7 +10,7 @@ Bez budowania: otwórz `index.html` (najlepiej przez serwer, np. `python3 -m htt
 - `js/scores.js` – lista wyników (lokalna; globalna po wpisaniu `API_URL`)
 
 ## Grafika i dźwięk
-Pliki PNG w `assets/`: `bg`, `core`, `unit_0..5`, `enemy_0..9`. Sprite'y jednostek rysowane są obrócone w stronę celu (zwróć je w prawo).
+Pliki w `assets/`: `bg.jpg`, `base_0..2.png` (bazy), `unit_0..5.png` (strażnicy), `enemy_0..9.png` (zombie 0-4, szabrownicy 5-8, boss 9). Sprite'y 256x256 z alfą, zwrócone w prawo (gra odbija je w lewo).
 Dźwięki MP3 w `assets/sfx/`: `shoot hit boom buy merge wave lose win`.
 
 ## Wersje

@@ -29,7 +29,8 @@
       <text x="280" y="122" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="68" fill="url(#gt)" stroke="#5a2f00" stroke-width="2" paint-order="stroke" letter-spacing="4">BELT</text>
       <text x="280" y="170" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="44" fill="#e8ecf4" stroke="#0b0e14" stroke-width="3" paint-order="stroke" letter-spacing="6">SURVIVORS</text>
     </svg>
-    <p class="sub">Kupuj i scalaj wieżyczki jadące po taśmociągu. Przetrwaj 10 fal i obroń rdzeń.</p>
+    <p class="sub">Najemni strażnicy patrolują tor wokół Twojej bazy. Odpieraj na zmianę fale zombie i szabrowników przez 10 fal.</p>
+    <div id="maps"></div>
     <button id="start">Zacznij grę</button>
     <div id="menuBoard" class="board"></div>
     <div id="ver" class="sub"></div>
@@ -39,7 +40,7 @@
   <div id="brief" class="ov hide">
     <div class="in">
       <h2>Belt Survivors — brief v1</h2>
-      <p><b>Pitch:</b> tower defense, w którym wieżyczki nie stoją w miejscu, tylko jadą po pętli taśmociągu wokół rdzenia. Kupujesz jednostki, scalasz podobne w mocniejsze, a po każdej fali wybierasz 1 z 3 kart ulepszeń, jak w survivorsach.</p>
+      <p><b>Pitch:</b> tower defense po apokalipsie: strażnicy nie stoją w miejscu, tylko patrolują pętlę taśmy wokół bazy na środku. Kupujesz strażników, scalasz podobnych w mocniejszych, a po każdej fali wybierasz 1 z 3 kart ulepszeń, jak w survivorsach.</p>
       <h3>Pętla gry (ok. 10 min)</h3>
       <ul><li>Wrogowie idą ze wszystkich stron do rdzenia. Zabici dają złoto.</li>
       <li>Za złoto kupujesz jednostki (maks. 12 na pasie) i scalasz dwie takie same (typ i poziom) w jedną o poziom wyżej (maks. poziom 4).</li>
@@ -47,9 +48,9 @@
       <h3>Twist</h3>
       <p>Pas przesuwa jednostki, więc zasięg „patroluje" różne strony. Ustawienie kolejności na pasie i scalanie decyduje, które boki są mocne. Karta „Szybszy pas" i „Wolniejszy pas" zmieniają styl gry.</p>
       <h3>Zakres v1</h3>
-      <ul><li>6 jednostek: Strzelec, Karabin, Snajper, Moździerz, Mróz, Piła.</li>
-      <li>10 wrogów (w tym boss), różne tempo, HP i pancerz.</li>
-      <li>12 kart ulepszeń, jedna plansza, bez metaprogresji.</li></ul>
+      <ul><li>6 strażników: Strzelec, Karabin, Snajper, Moździerz, Mróz, Piła.</li>
+      <li>10 wrogów: 5 zombie, 4 szabrowników i boss. Fale zombie i szabrowników idą na zmianę.</li><li>3 bazy (bunkier, przyczepa, wieża ciśnień) z torami patrolu o różnym kształcie i długości, a więc różnym limicie strażników.</li>
+      <li>12 kart ulepszeń, bez metaprogresji.</li></ul>
       <h3>Ryzyka i następne kroki</h3>
       <ul><li>Balans: scalanie vs. kupowanie nowych (koszt rośnie z każdym zakupem).</li>
       <li>Czytelność przy dużych hordach (efekty, limit cząsteczek).</li>
@@ -65,7 +66,7 @@
 </div>
 
 <div id="shop"></div>
-<div id="hint">Kliknij jednostkę, potem drugą taką samą, żeby je scalić. Klawisze 1–6: zakup. Spacja: pauza.</div>
+<div id="hint">Kliknij strażnika, potem drugiego takiego samego, żeby ich scalić. Klawisze 1–6: zakup. Spacja: pauza.</div>
 
 <script src="js/version.js"></script>
 <script src="js/assets.js"></script>

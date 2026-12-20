@@ -1,7 +1,7 @@
 /* Warstwa zasobów: każdy obrazek jest opcjonalny.
    Wrzuć plik do assets/ (nazwy niżej) i gra go użyje; brak pliku = rysunek proceduralny. */
 window.Assets=(()=>{
-  const names=['bg','core','belt'];
+  const names=['bg','core','belt','base_0','base_1','base_2'];
   for(let i=0;i<6;i++)names.push('unit_'+i);   // Strzelec, Karabin, Snajper, Moździerz, Mróz, Piła
   for(let i=0;i<10;i++)names.push('enemy_'+i); // Pełzak ... Boss
   const imgs={};
@@ -10,7 +10,7 @@ window.Assets=(()=>{
       const im=new Image();
       im.onload=()=>{imgs[n]=im;res()};
       im.onerror=()=>res();           // brak pliku to nie błąd
-      im.src='assets/'+n+'.png';
+      im.src='assets/'+n+(n==='bg'?'.jpg':'.png');
     })));
   }
   return {load,img:n=>imgs[n]||null,names};
