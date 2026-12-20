@@ -30,3 +30,6 @@ Muzyka (menu + 2 utwory w grze, `assets/music/`), efekty dźwiękowe (`assets/sf
 
 ## v0.10.0
 Pathfinding wrogów (siatka + Dijkstra, omijanie przeszkód i barykad), zabijanie zablokowanych wrogów po ok. 5 s, zoom kółkiem myszy / pinch / klawisze +, -, 0, prawy przycisk przesuwa widok, krzewy i drzewa, cienie rzucane, pogoda (deszcz, burza pyłowa, mgła).
+
+## v0.11.0 / v0.12.0
+Animacje (nogi wg kierunku trasy, tułów obraca się do celu, odrzut zależny od broni, kołysanie, atak i upadek wrogów). Barykady ze sprite'ów (worki z piaskiem, bariera betonowa) zależnie od kąta, wieżyczki strażnicze z konceptu.
