@@ -153,6 +153,10 @@ let mapSel=0;const MAXW=12,UPC=[40,70,110];let wallMode=false,towerMode=false,ho
 const wallCost=()=>25+5*S.walls.length;
 const CAT={sedan:[130,.17,2],sedan2:[130,.17,2],pickup:[135,.17,2],pickup2:[130,.17,2],trailer:[190,.17,3],crates:[100,.3,1],crates2:[100,.3,1],sandbag:[120,.15,3],fence:[120,.13,3],tent:[130,.22,2],bunker:[140,.28,1],hut:[100,.3,1],hut2:[100,.3,1],hangar:[150,.2,3],genny:[90,.25,1],tank:[140,.18,2],barrier:[130,.14,3],busstop:[110,.18,2],tarp:[100,.28,1],fence2:[100,.14,2],fire:[60,.3,1],tree:[46,.2,1],tree2:[46,.2,1],dish:[80,.2,1],tower:[64,.25,1],bush:[70,.0,1]};
 const DECOR_POOL=['sedan','sedan2','pickup','pickup2','trailer','crates','crates2','sandbag','sandbag','fence','tent','bunker','hut','hut2','hangar','genny','tank','barrier','busstop','tarp','fence2','fire','tree','tree2','dish','tower'];
+/* Las na brzegach: lista sprite'ów w jednym miejscu. Pliki assets/obj/<nazwa>.png ładują się opcjonalnie (brak pliku = pominięty). Waga = jak często losowany, FOREST_W = mnożnik szerokości względem CAT. */
+const FOREST=[['tree',3],['tree2',3],['bush',5],['tree3',3],['tree_pine',3],['tree_pine2',2],['tree_dead',2],['bush2',2],['bush_dead',2]],FOREST_W={tree:1.5,tree2:1.5,bush:1.2},FOREST_MAX=150,FOREST_DEPTH=190;
+CAT.tree3=[70,.18,1];CAT.tree_pine=[64,.16,1];CAT.tree_pine2=[64,.16,1];CAT.tree_dead=[60,.14,1];CAT.bush2=[70,.0,1];CAT.bush_dead=[60,.0,1];
+function pickForest(q){const av=FOREST.filter(f=>Assets.img('o_'+f[0]));if(!av.length)return null;let t=av.reduce((a,f)=>a+f[1],0)*q;for(const f of av){t-=f[1];if(t<=0)return f[0]}return av[av.length-1][0]}
 function makeDecor(){
  let sd=(mapSel+1)*7919;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
  const out=[],obs=[];
@@ -178,6 +182,22 @@ function makeDecor(){
   for(const o of obs)if(Math.hypot(o.x-x,o.y-(y-h*.2))<o.r+cr+20)ok=false;
   if(!ok)continue;
   out.push({nm,x,y,w,h});if(cr>0)obs.push({x,y:y-h*.15,r:cr,th:cr,hl:0,ang:0,hp:Infinity,max:1})
+ }
+
+ // zalesiony pas przy krawędziach mapy: gęsty przy brzegu, rzedniejący ku środkowi; omija tor, bazę, miejsca wież
+ for(let tries=0,cnt=0;tries<2600&&cnt<FOREST_MAX;tries++){
+  const nm=pickForest(r());if(!nm)break;const im=Assets.img('o_'+nm),[bw0]=CAT[nm]||[60],sc=.9+r()*.7,w=Math.round(bw0*sc*(FOREST_W[nm]||1));
+  const x=CX+(r()*2-1)*(BOX.bx+40),y=CY-BOX.by0-20+r()*(BOX.by0+BOX.by1+40);
+  const d=Math.min(BOX.bx-Math.abs(x-CX),y-(CY-BOX.by0),CY+BOX.by1-y); // odległość od krawędzi (ujemna = poza)
+  if(d<-40||d>FOREST_DEPTH)continue;
+  if(r()>Math.pow(1-(d+40)/(FOREST_DEPTH+40),1.4))continue;
+  const h=im?w*im.height/im.width:w*1.4,cr=Math.max(6,w*.18);
+  if(inPoly(x,y)||nearestTrack(x,y).dist<cr+70)continue;
+  let ok=true;for(const t of S.sites)if(Math.hypot(t.x-x,t.y-y)<cr+80){ok=false;break}
+  if(!ok)continue;
+  for(const o of obs)if(Math.hypot(o.x-x,o.y-(y-h*.12))<o.r+cr+(o.hp===Infinity&&o.r>20?14:-4)){ok=false;break}
+  if(!ok)continue;
+  out.push({nm,x,y,w,h});cnt++;obs.push({x,y:y-h*.12,r:cr,th:cr,hl:0,ang:0,hp:Infinity,max:1})
  }
  S.decor=out;S.obs=obs;fieldDirty=true;
 }
@@ -349,7 +369,7 @@ function update(dt){
  // pas
  for(const u of s.units){
   u.flash=Math.max(0,u.flash-dt);u.aimT=Math.max(0,(u.aimT||0)-dt);u.rec=Math.max(0,(u.rec||0)-dt*5);if(u.fixed)continue;
-  if(u!==sel)u.d+=45*m.belt*dt; // wybrany strażnik stoi w miejscu, by dało się kliknąć przyciski
+  u.d+=45*m.belt*dt; // wybrany strażnik nie staje: przyciski (#ufl) podążają za nim
   const p=posAt(u.d),p2=posAt(u.d+8);u.x=p[0];u.y=p[1];if(Math.abs(p2[0]-p[0])>1.5)u.mv=p2[0]<p[0]?-1:1;
  }
  // spawn
@@ -839,7 +859,7 @@ function loop(t){
 function placeFloat(){
  const f=$('ufl');if(!f)return;
  if(!(running&&S&&sel&&S.units.includes(sel))||paused||S.state==='cards'||wallMode||towerMode){f.style.display='none';return}
- const r=C.getBoundingClientRect(),sz=sel.fixed?66:84,top=sel.fixed?sel.y-sz*.9-Tower.dk(sel.site.v):sel.y-sz*.5-28;
+ const r=C.getBoundingClientRect(),sz=sel.fixed?66:84,top=sel.y-sz*.5+2-19*ps()-3; // tuż nad tabliczką jednostki (nie zasłania jej)
  const px=r.left+cam.ox+sel.x*cam.sc,py=r.top+cam.oy+top*cam.sc;
  f.style.display='flex';f.style.left=Math.max(60,Math.min(innerWidth-60,px))+'px';f.style.top=Math.max(48,py)+'px';
  const uc=UPC[sel.up||0],sv=sellVal(sel);
@@ -852,7 +872,7 @@ C.addEventListener('pointerdown',ev=>{
  if(ev.button===2){setMode('');return}
  if(wallMode){if(placeWall(x,y)){if(S.walls.length>=MAXW||S.gold<wallCost())setMode('')}return}
  if(towerMode){let bt=null,bd2=56;for(const t of S.sites){const d=Math.hypot(t.x-x,t.y-y);if(!t.u&&d<bd2){bd2=d;bt=t}}if(bt)placeTower(0,bt);else toast('Kliknij podświetlone pole');return}
- let hitU=null,bd=Math.max(34,28/cam.sc);
+ let hitU=null,bd=Math.max(44,34/cam.sc); // spory obszar kliknięcia, bo strażnik się rusza
  for(const u of S.units){const d=Math.hypot(u.x-x,u.y-y);if(d<bd){bd=d;hitU=u}}
  if(!hitU){
   for(const w of S.walls){if(w.hp<w.max&&Math.hypot(w.x-x,w.y-y)<w.hl+14){const c=Math.ceil((w.max-w.hp)*.3);if(S.gold>=c){S.gold-=c;w.hp=w.max;Sfx.play('merge');S.fx.push({x:w.x,y:w.y,r:30,t:.25,col:'#7dff7a',ring:1});updShop()}return}}
