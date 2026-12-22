@@ -67,3 +67,6 @@ Diagnostyka w ustawieniach grafiki (wrogowie, pociski, fx, obiekty sceny, czas l
 ## 0.25.0
 - Nowa wieża: otwarta wieża obserwacyjna (assets/obj/watch.png), strażnik stoi na platformie, na wieży zawsze Snajper. Cena wieży = cena Snajpera + 5 ZŁ.
 - Animacje chodzenia i chodzenia ze strzelaniem (8 kierunków) dla Strzelca i Moździerza. Mróz i Piła nadal proceduralni.
+
+## v0.30.0
+Mapa „Garnizon”: duży tor z trzema bazami w środku. Bunkier = główna baza (jej zniszczenie kończy grę), Wieża ciśnień i Przyczepa = placówki z własnym życiem (80). Wrogowie idą do najbliższej żywej bazy (wspólne pole przepływu z wielu celów). Po każdej fali żywe placówki dają +12 ZŁ i naprawiają się o 30%; padnięta placówka przestaje dawać bonus (wrogowie przekierowują na pozostałe) i jest tracona do końca gry. Wygrana z żywymi placówkami daje +150 pkt za każdą.
