@@ -254,11 +254,13 @@ function placeWall(x,y){fieldDirty=true;
  const c=wallCost();if(S.gold<c||!wallOK(x,y))return false;
  S.gold-=c;Sfx.play('wallbuild');S.walls.push({x,y,ang:WORI[wDir],hl:38,th:9,hp:120,max:120,o:wDir,st:wSty});
  S.fx.push({x,y,r:30,t:.25,col:'#ffb629',ring:1});updShop();return true}
+const tCost=s=>Tower.cost(s,cost);
 function placeTower(t,site){
+ t=Tower.TYPE; // na wieży zawsze stoi Snajper
  if(!running||paused||S.state==='over'||S.state==='cards'||site.u)return false;
- const c=cost(S,t);if(S.gold<c)return false;
- S.gold-=c;S.bought++;lastType=t;Sfx.play('buy');
- const u={type:t,lvl:1,fixed:true,site,cd:.3,aim:0,x:site.x,y:site.y-62,flash:0,up:0};site.u=u;S.units.push(u);
+ const c=tCost(S);if(S.gold<c)return false;
+ S.gold-=c;S.bought++;Sfx.play('buy');
+ const u={type:t,lvl:1,fixed:true,site,cd:.3,aim:0,x:site.x,y:site.y+Tower.GY0-Tower.DECK-Math.round(66*.45),flash:0,up:0};site.u=u;S.units.push(u);
  S.fx.push({x:site.x,y:site.y,r:30,t:.25,col:'#ffb629',ring:1});updShop();return true}
 function upgrade(){
  if(!sel||!S||!S.units.includes(sel))return;const c=UPC[sel.up||0];if(c==null||S.gold<c)return;
@@ -482,7 +484,7 @@ function buildBar(){
   const tb=document.createElement('button');tb.className='wb';tb.id='bTow';
   tb.innerHTML='<img src="assets/unit_0.png" alt=""><span class="t"><span>WIEŻA</span><span class="c"></span></span>';
   tb.onclick=()=>{if(tb.disabled||!running||paused)return;setMode(towerMode?'':'t')};
-  tb.onmouseenter=()=>{const t=$('tip');t.innerHTML='<div class="th"><img src="assets/unit_'+lastType+'.png" alt=""><b>WIEŻYCZKA: '+UNITS[lastType].n.toUpperCase()+'</b><span>'+(S?cost(S,lastType):UNITS[lastType].cost)+' ZŁ</span></div><p>Kliknij, aby podświetlić wolne pola, potem kliknij pole. Strażnik na wieży to ostatnio kupiony typ.</p>';t.classList.remove('hide')};
+  tb.onmouseenter=()=>{const t=$('tip');t.innerHTML='<div class="th"><img src="assets/unit_'+Tower.TYPE+'.png" alt=""><b>WIEŻA SNAJPERA</b><span>'+(S?tCost(S):UNITS[Tower.TYPE].cost+Tower.EXTRA)+' ZŁ</span></div><p>Kliknij, aby podświetlić wolne pola, potem kliknij pole. Na platformie stoi Snajper (daleki zasięg, bonus wieży). Koszt: Snajper + '+Tower.EXTRA+' ZŁ.</p>';t.classList.remove('hide')};
   tb.onmouseleave=()=>$('tip').classList.add('hide');b2.appendChild(tb);
   const rb=document.createElement('button');rb.className='wb rot';rb.id='bRot';rb.title='Obróć barykadę (R)';rb.onclick=()=>rotWall(1);b2.appendChild(rb)}
  $('bUp').onclick=upgrade;wallUI();
@@ -542,7 +544,7 @@ function updShop(){
  });
  {const wc=wallCost(),wd=!running||S.gold<wc||S.walls.length>=MAXW;
   document.querySelectorAll('#bar2 .wb[data-w]').forEach(b=>{b.querySelector('.c').textContent=S.walls.length>=MAXW?'MAX':wc+' ZŁ';b.disabled=wd});
-  const tb=$('bTow');if(tb){const tc=cost(S,lastType),free=freeSites().length;tb.querySelector('.c').textContent=free?tc+' ZŁ':'BRAK POLA';tb.querySelector('img').src='assets/unit_'+lastType+'.png';tb.disabled=!running||!free||S.gold<tc;if(tb.disabled&&towerMode)setMode('')}
+  const tb=$('bTow');if(tb){const tc=tCost(S),free=freeSites().length;tb.querySelector('.c').textContent=free?tc+' ZŁ':'BRAK POLA';tb.querySelector('img').src='assets/obj/watch.png';tb.disabled=!running||!free||S.gold<tc;if(tb.disabled&&towerMode)setMode('')}
   syncModes()}
  updHud();
 }
@@ -677,7 +679,7 @@ function draw(){
  // miejsca na wieżyczki
  for(const t of S.sites){
   g.save();g.translate(t.x,t.y);
-  if(!t.u&&towerMode){const p=.5+.5*Math.sin(now*5),ok=S.gold>=cost(S,lastType);g.fillStyle=ok?'rgba(125,255,122,'+(.16+.14*p)+')':'rgba(255,93,93,'+(.14+.1*p)+')';g.strokeStyle=ok?'rgba(125,255,122,.95)':'rgba(255,93,93,.9)';g.lineWidth=3;g.fillRect(-32,-32,64,64);g.strokeRect(-32-p*3,-32-p*3,64+p*6,64+p*6);g.fillStyle='#fff';g.font='700 13px Rajdhani,system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(cost(S,lastType)+' ZŁ',0,0)}
+  if(!t.u&&towerMode){const p=.5+.5*Math.sin(now*5),ok=S.gold>=tCost(S);g.fillStyle=ok?'rgba(125,255,122,'+(.16+.14*p)+')':'rgba(255,93,93,'+(.14+.1*p)+')';g.strokeStyle=ok?'rgba(125,255,122,.95)':'rgba(255,93,93,.9)';g.lineWidth=3;g.fillRect(-32,-32,64,64);g.strokeRect(-32-p*3,-32-p*3,64+p*6,64+p*6);g.fillStyle='#fff';g.font='700 13px Rajdhani,system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(tCost(S)+' ZŁ',0,0)}
   else if(!t.u){g.strokeStyle='rgba(255,210,60,.75)';g.lineWidth=2.5;g.setLineDash([7,6]);g.strokeRect(-26,-26,52,52);g.setLineDash([]);g.fillStyle='rgba(255,210,60,.12)';g.fillRect(-26,-26,52,52);g.fillStyle='#ffd23c';g.font='700 13px Rajdhani,system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('WIEŻA',0,-4);g.fillText('+',0,10)}
   g.restore()}
  // zasięg zaznaczonej
@@ -721,7 +723,9 @@ function draw(){
   else{g.save();g.translate(w.x,w.y);g.rotate(w.ang);g.fillStyle='#8a6a43';g.fillRect(-w.hl,-9,w.hl*2,18);g.restore()}
   if(fr<1)plate(w.x,w.y-32,'BARYKADA','NAPRAW '+Math.ceil((w.max-w.hp)*.3)+' ZŁ',fr>.4?'#f08a24':'#e0534a',fr)
  }});
- if(!GLON)for(const t of S.sites)if(t.u)list.push({y:t.y,f:()=>{const wi=Assets.img('o_watch');if(wi){const ww=78,wh=ww*wi.height/wi.width;objShadow('o_watch',t.x,t.y+16,ww,wh);g.drawImage(wi,t.x-ww/2,t.y+16-wh,ww,wh)}else{g.fillStyle='#7d6240';g.fillRect(t.x-30,t.y-14,60,16)}}});
+ if(!GLON)for(const t of S.sites)if(t.u)list.push({y:t.y,f:()=>{const wi=Assets.img('o_watch');if(wi){const ww=Tower.W,wh=ww*wi.height/wi.width,gx=t.x,gy=t.y+Tower.GY0,ax=ww*Tower.gx,ay=wh*Tower.gy;
+   if(!(GL.settings&&GL.settings.shadows==='off')){const fw=Tower.FP*ww*.8;g.save();g.globalAlpha=.38;g.translate(gx,gy);g.transform(1,0,-.5,-.16,0,0);g.drawImage(shImg(wi),-ax,-ay,ww,wh);g.restore();g.fillStyle='rgba(0,0,0,.46)';g.beginPath();g.ellipse(gx,gy,fw*.5,fw*.17,0,0,7);g.fill()}
+   g.drawImage(wi,gx-ax,gy-ay,ww,wh)}else{g.fillStyle='#7d6240';g.fillRect(t.x-30,t.y-14,60,16)}}});
  for(const u of S.units)list.push({y:u.fixed?u.site.y+1:u.y,f:()=>{
   const b=UNITS[u.type],im=Assets.img('unit_'+u.type),sz=u.fixed?66:84,bob=Math.sin(now*8+(u.d||0)*.08)*2.2;
   const can=sel&&sel!==u&&sel.type===u.type&&sel.lvl===u.lvl&&u.lvl<MAXLVL;
@@ -811,12 +815,12 @@ C.addEventListener('pointerdown',ev=>{
  const r=C.getBoundingClientRect(),x=(ev.clientX-r.left-cam.ox)/cam.sc,y=(ev.clientY-r.top-cam.oy)/cam.sc;
  if(ev.button===2){setMode('');return}
  if(wallMode){if(placeWall(x,y)){if(S.walls.length>=MAXW||S.gold<wallCost())setMode('')}return}
- if(towerMode){let bt=null,bd2=56;for(const t of S.sites){const d=Math.hypot(t.x-x,t.y-y);if(!t.u&&d<bd2){bd2=d;bt=t}}if(bt)placeTower(lastType,bt);else toast('Kliknij podświetlone pole');return}
+ if(towerMode){let bt=null,bd2=56;for(const t of S.sites){const d=Math.hypot(t.x-x,t.y-y);if(!t.u&&d<bd2){bd2=d;bt=t}}if(bt)placeTower(0,bt);else toast('Kliknij podświetlone pole');return}
  let hitU=null,bd=Math.max(34,28/cam.sc);
  for(const u of S.units){const d=Math.hypot(u.x-x,u.y-y);if(d<bd){bd=d;hitU=u}}
  if(!hitU){
   for(const w of S.walls){if(w.hp<w.max&&Math.hypot(w.x-x,w.y-y)<w.hl+14){const c=Math.ceil((w.max-w.hp)*.3);if(S.gold>=c){S.gold-=c;w.hp=w.max;Sfx.play('merge');S.fx.push({x:w.x,y:w.y,r:30,t:.25,col:'#7dff7a',ring:1});updShop()}return}}
-  for(const t of S.sites){if(!t.u&&Math.hypot(t.x-x,t.y-y)<40){placeTower(lastType,t);return}}
+  for(const t of S.sites){if(!t.u&&Math.hypot(t.x-x,t.y-y)<40){placeTower(0,t);return}}
   sel=null;return}
  if(sel&&sel!==hitU&&sel.type===hitU.type&&sel.lvl===hitU.lvl&&hitU.lvl<MAXLVL){
   hitU.lvl++;hitU.up=Math.max(hitU.up||0,sel.up||0);if(sel.site)sel.site.u=null;S.units.splice(S.units.indexOf(sel),1);S.gold+=S.m.refund;Sfx.play('merge');
@@ -835,9 +839,9 @@ function dragMove(e){
  const over=document.elementFromPoint(e.clientX,e.clientY)===C;
  drag.over=over;
  if(drag.wall){drag.snap={x:wx,y:wy};drag.ok=over&&wallOK(wx,wy)&&S.gold>=wallCost();drag.gh.style.opacity=over?.35:.9;return}
- let site=null;if(over){let b2=75;for(const t of S.sites){const d=Math.hypot(t.x-wx,t.y-wy);if(!t.u&&d<b2){b2=d;site=t}}}
+ let site=null;if(over&&drag.i===Tower.TYPE){let b2=75;for(const t of S.sites){const d=Math.hypot(t.x-wx,t.y-wy);if(!t.u&&d<b2){b2=d;site=t}}}
  const n=nearestTrack(wx,wy);drag.site=site;
- if(site){drag.snap=site;drag.ok=S.gold>=cost(S,drag.i)}
+ if(site){drag.snap=site;drag.ok=S.gold>=tCost(S)}
  else{drag.snap=over&&n.dist<150?n:null;
  drag.ok=!!drag.snap&&slotFree(n.d)&&S.gold>=cost(S,drag.i)&&beltN(S)+S.pend.length<MAXU}
  drag.gh.style.opacity=over?.35:.9;

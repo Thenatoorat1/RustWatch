@@ -4,7 +4,7 @@
 window.GuardAnim={
   CELL:192,FEET:180/192,STRIDE:44,
   // typ strażnika -> arkusze (chodzenie / chodzenie ze strzelaniem); Karabin=1, Snajper=2
-  SH:{1:{walk:'guard_walk',shoot:'guard_shoot'},2:{walk:'sniper_walk',shoot:'sniper_shoot'}},
+  SH:{0:{walk:'shooter_walk',shoot:'shooter_shoot'},1:{walk:'guard_walk',shoot:'guard_shoot'},2:{walk:'sniper_walk',shoot:'sniper_shoot'},3:{walk:'mortar_walk',shoot:'mortar_shoot'}},
   has:t=>!!GuardAnim.SH[t],
   ok:t=>{const h=GuardAnim.SH[t];return !!(h&&Assets.img(h.walk)&&Assets.img(h.shoot))},
   // kąt (ekran, y w dół) -> wiersz arkusza: S,SW,W,NW,N,NE,E,SE
@@ -19,13 +19,17 @@ window.GuardAnim={
     return {sheet,row:GuardAnim.row(ang),col:((col%8)+8)%8};
   }
 };
+/* Wieża (assets/obj/watch.png, 420x596): szerokość na ekranie W, kotwica = środek czterech stóp (gx,gy jako ułamki), GY0 = przesunięcie kotwicy względem pola, DECK = wysokość platformy nad ziemią. Na wieży zawsze stoi Snajper (typ 2). */
+window.Tower={W:96,gx:205/420,gy:485/596,GY0:6,TYPE:2,EXTRA:5,FP:.9};
+Tower.DECK=Math.round(310/420*Tower.W);
+Tower.cost=(s,cost)=>cost(s,Tower.TYPE)+Tower.EXTRA;
 window.Assets=(()=>{
   const names=['bg','core','belt','base_0','base_1','base_2'];
   for(let i=0;i<6;i++)names.push('unit_'+i);   // Strzelec, Karabin, Snajper, Moździerz, Mróz, Piła
   for(let i=0;i<10;i++)names.push('enemy_'+i); // Pełzak ... Boss
   for(const n of ['sedan','sedan2','pickup','pickup2','trailer','crates','crates2','sandbag','fence','tent','bunker','hut','hut2','hangar','genny','tank','barrier','busstop','tarp','fence2','fire','tree','tree2','dish','tower','bush'])names.push('o_'+n);
   names.push('path_a','path_b','w_bagA','w_bagB','w_horiz','w_jersey','w_vert','w_fenceA','w_sand_h','w_sand_v','w_fence_h','w_fence_v','w_jersey_h','w_jersey_v','o_watch');
-  names.push('guard_walk','guard_shoot','sniper_walk','sniper_shoot'); // arkusze animacji strażników (Karabin, Snajper): 8x8 klatek po 192 px (wiersze: S,SW,W,NW,N,NE,E,SE); *_shoot = chodzenie ze strzelaniem
+  names.push('guard_walk','guard_shoot','sniper_walk','sniper_shoot','shooter_walk','shooter_shoot','mortar_walk','mortar_shoot'); // arkusze animacji strażników (Karabin, Snajper): 8x8 klatek po 192 px (wiersze: S,SW,W,NW,N,NE,E,SE); *_shoot = chodzenie ze strzelaniem
   const imgs={};
   function load(){
     return Promise.all(names.map(n=>new Promise(res=>{
@@ -39,6 +43,7 @@ window.Assets=(()=>{
   // cx = środek podstawy (ułamek szerokości), w = szerokość podstawy (ułamek szerokości)
   const footC={};
   function foot(n){
+    if(n==='o_watch')return {b:Tower.gy,cx:Tower.gx,w:Tower.FP};
     if(footC[n])return footC[n];
     const im=imgs[n];if(!im)return{b:.96,cx:.5,w:.7};
     const sc=Math.min(1,120/im.width),W=Math.max(8,Math.round(im.width*sc)),H=Math.max(8,Math.round(im.height*sc));
