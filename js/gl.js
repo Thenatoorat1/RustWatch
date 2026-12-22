@@ -59,6 +59,7 @@ window.GL=(()=>{
   }
 
   // budowa statycznych elementów mapy
+  L.baseDead=function(i){const b=baseSp[i];if(!b)return;b.sp.tint=0x555555;b.sp.alpha=.6;if(b.sh)b.sh.visible=false};
   L.build=function(o){
     if(!L.ready)return;P=o;clearAll();
     const {M,S,CX,CY,pts,LEN,posAt,pathCv,pathBox}=o;
@@ -92,8 +93,8 @@ window.GL=(()=>{
     if(M.cluster){for(const c of M.cluster){const t=T('o_'+c[0]);if(!t)continue;const w=c[3],h=w*t.height/t.width,x=CX+c[1],y=CY+c[2];
       const sp=new PIXI.Sprite(t);sp.anchor.set(.5,1);sp.position.set(x,y);sp.width=w;sp.height=h;const fs=footShadow('o_'+c[0],t,x,y,w,h);sp.zIndex=fs.by;ents.addChild(sp);
       const sh=fs.sh;baseSp.push({sp,sh})}}
-    else{const t=T(M.base);if(t){const w=M.bw,h=w*t.height/t.width,top=CY+M.fy-Assets.foot(M.base).b*h;const sp=new PIXI.Sprite(t);sp.anchor.set(.5,0);sp.position.set(CX,top);sp.width=w;sp.height=h;sp.zIndex=CY+M.fy;ents.addChild(sp);
-      const sh=footShadow(M.base,t,CX,top+h,w,h).sh;baseSp.push({sp,sh})}}
+    else for(const b of S.bases){const t=T(b.k);if(!t){baseSp.push(null);continue}const w=b.bw,h=w*t.height/t.width,top=b.y+b.fy-Assets.foot(b.k).b*h;const sp=new PIXI.Sprite(t);sp.anchor.set(.5,0);sp.position.set(b.x,top);sp.width=w;sp.height=h;sp.zIndex=b.y+b.fy;ents.addChild(sp);
+      const sh=footShadow(b.k,t,b.x,top+h,w,h).sh;baseSp.push({sp,sh})}
     // ekran: pogoda, winieta
     veil=new PIXI.Graphics().rect(0,0,cw||960,ch||600).fill(0xffffff);veil.alpha=0;
     rainC=new PIXI.Container();dustC=new PIXI.Container();fogC=new PIXI.Container();
@@ -143,19 +144,19 @@ window.GL=(()=>{
   function enemy(e,now,ctx,M,CX,CY){
     const d=ctx.ENEMIES[e.k],t=T('enemy_'+e.k);if(!t)return;const sz=d.sz||d.r*5.4;
     if(d.crawl&&CrawlAnim.ok()){ // pełzak z arkuszy (8 kierunków, czołganie/atak), kotwica = stała linia ciała, płaski cień-plama
-      const nd=Math.hypot(CX-e.x,CY-e.y),att=nd<M.reach+46,f=CrawlAnim.pick(e,now,CX,CY,att),C=CrawlAnim.CELL,S=sz*CrawlAnim.K,gy=e.y+sz*.38,w=CrawlAnim.SH[f.row]*S;
+      const tb=e.tb||{x:CX,y:CY,reach:M.reach},nd=Math.hypot(tb.x-e.x,tb.y-e.y),att=nd<tb.reach+46,f=CrawlAnim.pick(e,now,tb.x,tb.y,att),C=CrawlAnim.CELL,S=sz*CrawlAnim.K,gy=e.y+sz*.38,w=CrawlAnim.SH[f.row]*S;
       const tx=sub(f.sheet,f.row*8+f.col,[f.col*C,f.row*C,C,C]);
       let o=pool.e.get(e);if(!o||!o.cr){if(o){o.s.destroy();o.bl.destroy()}o={cr:1,s:new PIXI.Sprite(tx),bl:new PIXI.Sprite(TX.blob)};o.s.anchor.set(.5,CrawlAnim.FEET);o.bl.anchor.set(.5);o.bl.tint=0;o.bl.alpha=.5;ents.addChild(o.s);shadowL.addChild(o.bl);pool.e.set(e,o)}
       o.seen=ctx.fr;o.s.texture=tx;o.s.position.set(e.x,gy);o.s.scale.set(S/C);o.s.zIndex=e.y;o.s.tint=e.flash>0?0xff9c8c:0xffffff;
       o.bl.width=w*1.05;o.bl.height=w*.26;o.bl.position.set(e.x,gy-1);return}
     if(d.crawl){ // pełzak: kotwica przy dolnej krawędzi ciała, płaski cień-plama pod ciałem, falowanie bez podskoków
-      const ft=Assets.foot('enemy_'+e.k),gy=e.y+sz*.38,f=e.face||1,w=ft.w*sz,ph=now*5+e.x*.04,nd=Math.hypot(CX-e.x,CY-e.y),att=nd<M.reach+46,lx=att?(CX-e.x)/nd*Math.sin(now*14+e.x)*3:0;
+      const ft=Assets.foot('enemy_'+e.k),gy=e.y+sz*.38,f=e.face||1,w=ft.w*sz,ph=now*5+e.x*.04,tb=e.tb||{x:CX,y:CY,reach:M.reach},nd=Math.hypot(tb.x-e.x,tb.y-e.y),att=nd<tb.reach+46,lx=att?(tb.x-e.x)/nd*Math.sin(now*14+e.x)*3:0;
       let o=pool.e.get(e);if(!o){o={s:new PIXI.Sprite(t),bl:new PIXI.Sprite(TX.blob)};o.s.anchor.set(.5,ft.b);o.bl.anchor.set(.5);o.bl.tint=0;o.bl.alpha=.5;ents.addChild(o.s);shadowL.addChild(o.bl);pool.e.set(e,o)}
       o.seen=ctx.fr;o.s.position.set(e.x+lx+Math.sin(ph)*1.6,gy);o.s.rotation=Math.sin(ph)*.035;o.s.scale.set(f*sz/t.width*(1+Math.sin(ph*1.3)*.025),sz/t.height);o.s.zIndex=e.y;o.s.tint=e.flash>0?0xff9c8c:0xffffff;
       o.bl.width=w*1.05;o.bl.height=w*.26;o.bl.position.set(e.x+lx,gy-1);return}
     let o=pool.e.get(e);if(!o){o={s:new PIXI.Sprite(t),sh:new PIXI.Sprite(t)};o.s.anchor.set(.5,.8);ents.addChild(o.s);o.sh.anchor.set(.5,1);o.sh.tint=0;o.sh.alpha=.34;shadowL.addChild(o.sh);pool.e.set(e,o)}
-    o.seen=ctx.fr;const bob=Math.sin(now*9+e.x*.05)*2,nd=Math.hypot(CX-e.x,CY-e.y),att=nd<M.reach+46,lg=att?Math.sin(now*16+e.x)*6:0;
-    const ex=att?(CX-e.x)/nd*lg:0,ey=att?(CY-e.y)/nd*lg*.5:0,f=e.face||1;
+    o.seen=ctx.fr;const bob=Math.sin(now*9+e.x*.05)*2,tb=e.tb||{x:CX,y:CY,reach:M.reach},nd=Math.hypot(tb.x-e.x,tb.y-e.y),att=nd<tb.reach+46,lg=att?Math.sin(now*16+e.x)*6:0;
+    const ex=att?(tb.x-e.x)/nd*lg:0,ey=att?(tb.y-e.y)/nd*lg*.5:0,f=e.face||1;
     o.s.position.set(e.x+ex,e.y+sz*.3+ey+bob);o.s.rotation=Math.sin(now*7+e.x*.07)*.07+(att?Math.sin(now*16+e.x)*.12*f:0);
     o.s.scale.set(f*sz/t.width,sz/t.height);o.s.zIndex=e.y;o.s.tint=e.flash>0?0xff9c8c:0xffffff;
     setM(o.sh,f*sz/t.width,0,-.42*sz/t.height*f,-.22*sz/t.height,e.x,e.y+sz*.32);
