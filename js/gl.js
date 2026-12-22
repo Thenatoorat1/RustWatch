@@ -169,7 +169,7 @@ window.GL=(()=>{
     {const f=Assets.foot(nm),by=w.y+14-(1-f.b)*wh,fw=f.w*ww;setM(o.sh,flip*ww/t.width,0,-.5*wh/t.height*flip,-.07*wh/t.height,w.x,by);o.bl.width=fw*1.1;o.bl.height=fw*.34;o.bl.position.set(w.x+(f.cx-.5)*ww*flip,by-fw*.05)}
   }
   function tower(site,ctx){
-    const t=T('o_watch');if(!t)return;
+    const t=T('o_watch_'+site.v);if(!t)return;
     let o=pool.t.get(site);if(!o){o={s:new PIXI.Sprite(t),sh:new PIXI.Sprite(t),bl:new PIXI.Sprite(TX.blob)};o.s.anchor.set(Tower.gx,Tower.gy);o.sh.anchor.set(Tower.gx,Tower.gy);o.sh.tint=0;o.sh.alpha=.38;o.bl.anchor.set(.5);o.bl.tint=0;o.bl.alpha=.5;ents.addChild(o.s);shadowL.addChild(o.sh,o.bl);pool.t.set(site,o)}
     o.seen=ctx.fr;const ww=Tower.W,k=ww/t.width,gy0=site.y+Tower.GY0;o.s.position.set(site.x,gy0);o.s.scale.set(k);o.s.zIndex=site.y;
     {const fw=Tower.FP*ww*.8;setM(o.sh,k,0,-.5*k,-.16*k,site.x,gy0);o.bl.width=fw;o.bl.height=fw*.34;o.bl.position.set(site.x,gy0)}
