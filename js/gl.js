@@ -10,6 +10,14 @@ window.GL=(()=>{
   const radial=(s,stops)=>cvTex(s,s,(x,w)=>{const g=x.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);stops.forEach(q=>g.addColorStop(q[0],q[1]));x.fillStyle=g;x.fillRect(0,0,w,w)});
   let TX={};
   function setM(sp,a,b,c,d,tx,ty){tmpM.set(a,b,c,d,tx,ty);sp.setFromMatrix(tmpM)}
+  // cień obiektu wg podstawy z alfa-maski: rzut w bok zakotwiczony na dolnej krawędzi bryły + elipsa kontaktowa pod nią
+  function footShadow(nm,t,x,y,w,h,flip){
+    flip=flip||1;const f=Assets.foot(nm),by=y-(1-f.b)*h,fw=f.w*w,gx=x+(f.cx-.5)*w*flip;
+    const sh=new PIXI.Sprite(t);sh.anchor.set(.5,f.b);sh.tint=0;sh.alpha=.38;
+    setM(sh,flip*w/t.width,0,-.5*h/t.height*flip,-.07*h/t.height,x,by);shadowL.addChild(sh);
+    const bl=new PIXI.Sprite(TX.blob);bl.anchor.set(.5);bl.tint=0;bl.alpha=.5;bl.width=fw*1.1;bl.height=fw*.34;bl.position.set(gx,by-fw*.05);shadowL.addChild(bl);
+    return {sh,bl,by,gx,fw,f};
+  }
 
   L.init=async function(host){
     try{
@@ -25,6 +33,7 @@ window.GL=(()=>{
       shadowL=new PIXI.Container();ents=new PIXI.Container();ents.sortableChildren=true;lightL=new PIXI.Container();
       TX.rain=cvTex(4,24,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(200,220,240,0)');g.addColorStop(1,'rgba(200,220,240,.7)');x.fillStyle=g;x.fillRect(1,0,2,h)});
       TX.dust=cvTex(24,8,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(225,185,120,0)');g.addColorStop(1,'rgba(225,185,120,.7)');x.fillStyle=g;x.fillRect(0,2,w,4)});
+      TX.blob=radial(128,[[0,'rgba(0,0,0,1)'],[.55,'rgba(0,0,0,.75)'],[1,'rgba(0,0,0,0)']]);
       TX.fog=radial(256,[[0,'rgba(225,230,235,.55)'],[1,'rgba(225,230,235,0)']]);
       TX.glow=radial(128,[[0,'rgba(255,170,70,.9)'],[.4,'rgba(255,120,30,.35)'],[1,'rgba(255,90,10,0)']]);
       TX.vig=cvTex(256,256,(x,w)=>{const g=x.createRadialGradient(w/2,w/2,w*.28,w/2,w/2,w*.72);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.75)');x.fillStyle=g;x.fillRect(0,0,w,w)});
@@ -73,18 +82,18 @@ window.GL=(()=>{
     // statyczne: dekoracje
     for(const d of S.decor){
       const t=T('o_'+d.nm);if(!t)continue;
-      const sp=new PIXI.Sprite(t);sp.anchor.set(.5,1);sp.position.set(d.x,d.y);sp.width=d.w;sp.height=d.h;sp.zIndex=d.y;ents.addChild(sp);
-      const sh=new PIXI.Sprite(t);sh.anchor.set(.5,1);sh.tint=0;sh.alpha=.34;setM(sh,d.w/t.width,0,-.42*d.h/t.height,-.22*d.h/t.height,d.x,d.y+2);shadowL.addChild(sh);
+      const sp=new PIXI.Sprite(t);sp.anchor.set(.5,1);sp.position.set(d.x,d.y);sp.width=d.w;sp.height=d.h;const fs=footShadow('o_'+d.nm,t,d.x,d.y,d.w,d.h);sp.zIndex=fs.by;ents.addChild(sp);
+      const sh=fs.sh;
       decorSp.push({sp,sh,kind:d.nm});
       if(d.nm==='fire'){const gl=new PIXI.Sprite(TX.glow);gl.anchor.set(.5);gl.position.set(d.x,d.y-d.h*.35);gl.blendMode='add';gl.scale.set(1.5);lightL.addChild(gl);glows.push({gl,ph:Math.random()*9,base:1.5})}
       if(d.nm==='genny'){const gl=new PIXI.Sprite(TX.glow);gl.anchor.set(.5);gl.position.set(d.x,d.y-d.h*.6);gl.blendMode='add';gl.tint=0xffe060;gl.scale.set(.6);lightL.addChild(gl);glows.push({gl,ph:0,base:.6,steady:1})}
     }
     // baza
     if(M.cluster){for(const c of M.cluster){const t=T('o_'+c[0]);if(!t)continue;const w=c[3],h=w*t.height/t.width,x=CX+c[1],y=CY+c[2];
-      const sp=new PIXI.Sprite(t);sp.anchor.set(.5,1);sp.position.set(x,y);sp.width=w;sp.height=h;sp.zIndex=y;ents.addChild(sp);
-      const sh=new PIXI.Sprite(t);sh.anchor.set(.5,1);sh.tint=0;sh.alpha=.34;setM(sh,w/t.width,0,-.42*h/t.height,-.22*h/t.height,x,y+2);shadowL.addChild(sh);baseSp.push({sp,sh})}}
-    else{const t=T(M.base);if(t){const w=M.bw,h=w*t.height/t.width;const sp=new PIXI.Sprite(t);sp.anchor.set(.5);sp.position.set(CX,CY+M.by);sp.width=w;sp.height=h;sp.zIndex=CY+30;ents.addChild(sp);
-      const sh=new PIXI.Sprite(t);sh.anchor.set(.5,1);sh.tint=0;sh.alpha=.34;setM(sh,w/t.width,0,-.42*h/t.height,-.22*h/t.height,CX,CY+M.by+h*.4);shadowL.addChild(sh);baseSp.push({sp,sh})}}
+      const sp=new PIXI.Sprite(t);sp.anchor.set(.5,1);sp.position.set(x,y);sp.width=w;sp.height=h;const fs=footShadow('o_'+c[0],t,x,y,w,h);sp.zIndex=fs.by;ents.addChild(sp);
+      const sh=fs.sh;baseSp.push({sp,sh})}}
+    else{const t=T(M.base);if(t){const w=M.bw,h=w*t.height/t.width,top=CY+M.fy-Assets.foot(M.base).b*h;const sp=new PIXI.Sprite(t);sp.anchor.set(.5,0);sp.position.set(CX,top);sp.width=w;sp.height=h;sp.zIndex=CY+M.fy;ents.addChild(sp);
+      const sh=footShadow(M.base,t,CX,top+h,w,h).sh;baseSp.push({sp,sh})}}
     // ekran: pogoda, winieta
     veil=new PIXI.Graphics().rect(0,0,cw||960,ch||600).fill(0xffffff);veil.alpha=0;
     rainC=new PIXI.Container();dustC=new PIXI.Container();fogC=new PIXI.Container();
@@ -149,15 +158,15 @@ window.GL=(()=>{
   function wall(w,ctx){
     const ws=window.wallSprite(w),nm=ws.nm,flip=ws.flip;
     const t=T(nm);if(!t)return;const ww=ws.ww,wh=ww*t.height/t.width;
-    let o=pool.w.get(w);if(o&&o.nm!==nm){o.s.destroy();o.sh.destroy();pool.w.delete(w);o=null}if(!o){o={s:new PIXI.Sprite(t),sh:new PIXI.Sprite(t)};o.s.anchor.set(.5,1);o.sh.anchor.set(.5,1);o.sh.tint=0;o.sh.alpha=.34;ents.addChild(o.s);shadowL.addChild(o.sh);o.nm=nm;pool.w.set(w,o)}
+    let o=pool.w.get(w);if(o&&o.nm!==nm){o.s.destroy();o.sh.destroy();o.bl.destroy();pool.w.delete(w);o=null}if(!o){o={s:new PIXI.Sprite(t),sh:new PIXI.Sprite(t),bl:new PIXI.Sprite(TX.blob)};o.s.anchor.set(.5,1);o.sh.anchor.set(.5,Assets.foot(nm).b);o.sh.tint=0;o.sh.alpha=.38;o.bl.anchor.set(.5);o.bl.tint=0;o.bl.alpha=.5;ents.addChild(o.s);shadowL.addChild(o.sh,o.bl);o.nm=nm;pool.w.set(w,o)}
     o.seen=ctx.fr;o.s.position.set(w.x,w.y+14);o.s.scale.set(flip*ww/t.width,wh/t.height);o.s.zIndex=w.y;o.s.tint=w.hp/w.max<.5?0xb9a58f:0xffffff;
-    setM(o.sh,flip*ww/t.width,0,-.42*wh/t.height*flip,-.22*wh/t.height,w.x,w.y+12);
+    {const f=Assets.foot(nm),by=w.y+14-(1-f.b)*wh,fw=f.w*ww;setM(o.sh,flip*ww/t.width,0,-.5*wh/t.height*flip,-.07*wh/t.height,w.x,by);o.bl.width=fw*1.1;o.bl.height=fw*.34;o.bl.position.set(w.x+(f.cx-.5)*ww*flip,by-fw*.05)}
   }
   function tower(site,ctx){
     const t=T('o_watch');if(!t)return;
-    let o=pool.t.get(site);if(!o){o={s:new PIXI.Sprite(t),sh:new PIXI.Sprite(t)};o.s.anchor.set(.5,1);o.sh.anchor.set(.5,1);o.sh.tint=0;o.sh.alpha=.34;ents.addChild(o.s);shadowL.addChild(o.sh);pool.t.set(site,o)}
+    let o=pool.t.get(site);if(!o){o={s:new PIXI.Sprite(t),sh:new PIXI.Sprite(t),bl:new PIXI.Sprite(TX.blob)};o.s.anchor.set(.5,1);o.sh.anchor.set(.5,Assets.foot('o_watch').b);o.sh.tint=0;o.sh.alpha=.38;o.bl.anchor.set(.5);o.bl.tint=0;o.bl.alpha=.5;ents.addChild(o.s);shadowL.addChild(o.sh,o.bl);pool.t.set(site,o)}
     o.seen=ctx.fr;const ww=78,wh=ww*t.height/t.width;o.s.position.set(site.x,site.y+16);o.s.width=ww;o.s.height=wh;o.s.zIndex=site.y;
-    setM(o.sh,ww/t.width,0,-.42*wh/t.height,-.22*wh/t.height,site.x,site.y+16);
+    {const f=Assets.foot('o_watch'),by=site.y+16-(1-f.b)*wh,fw=f.w*ww;setM(o.sh,ww/t.width,0,-.5*wh/t.height,-.07*wh/t.height,site.x,by);o.bl.width=fw*1.1;o.bl.height=fw*.34;o.bl.position.set(site.x+(f.cx-.5)*ww,by-fw*.05)}
   }
   function sweep(m,fr){for(const [k,o] of m){if(o.seen!==fr){for(const part of Object.values(o))if(part&&part.destroy)part.destroy();m.delete(k)}}}
 

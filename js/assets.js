@@ -30,5 +30,22 @@ window.Assets=(()=>{
       im.src=(n.startsWith('w_')?'assets/wall/'+n.slice(2)+'.png':n.startsWith('o_')?'assets/obj/'+n.slice(2)+'.png':'assets/'+n+((n==='bg'||n.startsWith('path_'))?'.jpg':'.png'))+'?v='+(window.VERSION||'');
     })));
   }
-  return {load,img:n=>imgs[n]||null,names};
+  // Podstawa (kontakt z ziemią) wyliczona z alfa-maski: b = dolna krawędź bryły (ułamek wysokości, bez luźnych chwastów/gruzu),
+  // cx = środek podstawy (ułamek szerokości), w = szerokość podstawy (ułamek szerokości)
+  const footC={};
+  function foot(n){
+    if(footC[n])return footC[n];
+    const im=imgs[n];if(!im)return{b:.96,cx:.5,w:.7};
+    const sc=Math.min(1,120/im.width),W=Math.max(8,Math.round(im.width*sc)),H=Math.max(8,Math.round(im.height*sc));
+    const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0,W,H);
+    let a;try{a=x.getImageData(0,0,W,H).data}catch(e){return footC[n]={b:.96,cx:.5,w:.7}}
+    const wd=new Array(H).fill(0),x0=new Array(H).fill(W),x1=new Array(H).fill(-1);let mx=1;
+    for(let j=0;j<H;j++){for(let i=0;i<W;i++)if(a[(j*W+i)*4+3]>110){wd[j]++;if(i<x0[j])x0[j]=i;if(i>x1[j])x1[j]=i}if(wd[j]>mx)mx=wd[j]}
+    // dolna krawędź bryły: najniższy wiersz o szerokości >= 45% najszerszego (pomija cienkie źdźbła i odłamki)
+    let bot=H-1;while(bot>0&&wd[bot]<mx*.45)bot--;
+    let lo=W,hi=-1;for(let j=Math.max(0,bot-Math.round(H*.07));j<=bot;j++){if(x1[j]>=0){if(x0[j]<lo)lo=x0[j];if(x1[j]>hi)hi=x1[j]}}
+    if(hi<0){lo=0;hi=W-1}
+    return footC[n]={b:(bot+1)/H,cx:(lo+hi+1)/2/W,w:Math.max(.2,(hi-lo+1)/W)};
+  }
+  return {load,foot,img:n=>imgs[n]||null,names};
 })();
