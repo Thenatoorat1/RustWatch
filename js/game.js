@@ -372,7 +372,7 @@ function update(dt){
   [ux,uy]=flowDir(e,ux,uy);
   e.ux=e.ux===undefined?ux:e.ux+(ux-e.ux)*Math.min(1,dt*7);e.uy=e.uy===undefined?uy:e.uy+(uy-e.uy)*Math.min(1,dt*7);
   {const l=Math.hypot(e.ux,e.uy)||1;ux=e.ux/l;uy=e.uy/l}
-  e.x+=ux*e.sp*f*dt;e.y+=uy*e.sp*f*dt;if(Math.abs(ux)>.05)e.face=ux<0?-1:1;
+  e.x+=ux*e.sp*f*dt;e.y+=uy*e.sp*f*dt;e.tr=(e.tr||0)+e.sp*f*dt;if(Math.abs(ux)>.05)e.face=ux<0?-1:1;
   for(const w of blk){
    if(w.hp<=0)continue;
    const tx=Math.cos(w.ang),ty=Math.sin(w.ang);
@@ -704,7 +704,12 @@ function draw(){
  for(const e of S.enemies)list.push({y:e.y,f:()=>{
   const d=ENEMIES[e.k],im=Assets.img('enemy_'+e.k),sz=d.sz||d.r*5.4,bob=Math.sin(now*9+e.x*.05)*2;
   if(!GLON&&!d.crawl){const ei=Assets.img('enemy_'+e.k);if(ei)cast(ei,e.x,e.y+sz*.32,sz,sz,e.face||1);shadow(e.x,e.y+sz*.3,sz*.14)}
-  if(GLON){}else if(d.crawl&&im){ // pełzak bez nóg: leży na ziemi; kotwica = dolna krawędź ciała, płaski cień pod ciałem, wężowe falowanie zamiast kroków/podskoków
+  if(GLON){}else if(d.crawl&&CrawlAnim.ok()){ // pełzak z arkuszy: 8 kierunków, czołganie / atak, kotwica = stała linia ciała przy ziemi, płaski cień
+   const nd=Math.hypot(CX-e.x,CY-e.y),att=nd<M.reach+46,f=CrawlAnim.pick(e,now,CX,CY,att),sh=Assets.img(f.sheet),C=CrawlAnim.CELL,S=sz*CrawlAnim.K,gy=e.y+sz*.38,fy=gy-CrawlAnim.FEET*S,w=CrawlAnim.SH[f.row]*S;
+   g.fillStyle='rgba(0,0,0,.42)';g.beginPath();g.ellipse(e.x,gy-1,w*.5,w*.11,0,0,7);g.fill();
+   g.drawImage(sh,f.col*C,f.row*C,C,C,e.x-S/2,fy,S,S);
+   if(e.flash>0){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.55;g.drawImage(sh,f.col*C,f.row*C,C,C,e.x-S/2,fy,S,S);g.restore()}
+  }else if(d.crawl&&im){ // pełzak bez nóg: leży na ziemi; kotwica = dolna krawędź ciała, płaski cień pod ciałem, wężowe falowanie zamiast kroków/podskoków
    const ft=Assets.foot('enemy_'+e.k),gy=e.y+sz*.38,f=e.face||1,w=ft.w*sz,ph=now*5+e.x*.04,nd=Math.hypot(CX-e.x,CY-e.y),att=nd<M.reach+46,lx=att?(CX-e.x)/nd*Math.sin(now*14+e.x)*3:0;
    g.fillStyle='rgba(0,0,0,.42)';g.beginPath();g.ellipse(e.x+lx,gy-1,w*.5,w*.11,0,0,7);g.fill();
    g.save();g.translate(e.x+lx+Math.sin(ph)*1.6,gy);g.rotate(Math.sin(ph)*.035);g.scale(f*(1+Math.sin(ph*1.3)*.025),1);g.drawImage(im,-sz/2,-ft.b*sz,sz,sz);if(e.flash>0){g.globalCompositeOperation='lighter';g.globalAlpha=.55;g.drawImage(im,-sz/2,-ft.b*sz,sz,sz);g.globalAlpha=1;g.globalCompositeOperation='source-over'}g.restore()

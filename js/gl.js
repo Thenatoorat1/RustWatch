@@ -142,6 +142,12 @@ window.GL=(()=>{
   }
   function enemy(e,now,ctx,M,CX,CY){
     const d=ctx.ENEMIES[e.k],t=T('enemy_'+e.k);if(!t)return;const sz=d.sz||d.r*5.4;
+    if(d.crawl&&CrawlAnim.ok()){ // pełzak z arkuszy (8 kierunków, czołganie/atak), kotwica = stała linia ciała, płaski cień-plama
+      const nd=Math.hypot(CX-e.x,CY-e.y),att=nd<M.reach+46,f=CrawlAnim.pick(e,now,CX,CY,att),C=CrawlAnim.CELL,S=sz*CrawlAnim.K,gy=e.y+sz*.38,w=CrawlAnim.SH[f.row]*S;
+      const tx=sub(f.sheet,f.row*8+f.col,[f.col*C,f.row*C,C,C]);
+      let o=pool.e.get(e);if(!o||!o.cr){if(o){o.s.destroy();o.bl.destroy()}o={cr:1,s:new PIXI.Sprite(tx),bl:new PIXI.Sprite(TX.blob)};o.s.anchor.set(.5,CrawlAnim.FEET);o.bl.anchor.set(.5);o.bl.tint=0;o.bl.alpha=.5;ents.addChild(o.s);shadowL.addChild(o.bl);pool.e.set(e,o)}
+      o.seen=ctx.fr;o.s.texture=tx;o.s.position.set(e.x,gy);o.s.scale.set(S/C);o.s.zIndex=e.y;o.s.tint=e.flash>0?0xff9c8c:0xffffff;
+      o.bl.width=w*1.05;o.bl.height=w*.26;o.bl.position.set(e.x,gy-1);return}
     if(d.crawl){ // pełzak: kotwica przy dolnej krawędzi ciała, płaski cień-plama pod ciałem, falowanie bez podskoków
       const ft=Assets.foot('enemy_'+e.k),gy=e.y+sz*.38,f=e.face||1,w=ft.w*sz,ph=now*5+e.x*.04,nd=Math.hypot(CX-e.x,CY-e.y),att=nd<M.reach+46,lx=att?(CX-e.x)/nd*Math.sin(now*14+e.x)*3:0;
       let o=pool.e.get(e);if(!o){o={s:new PIXI.Sprite(t),bl:new PIXI.Sprite(TX.blob)};o.s.anchor.set(.5,ft.b);o.bl.anchor.set(.5);o.bl.tint=0;o.bl.alpha=.5;ents.addChild(o.s);shadowL.addChild(o.bl);pool.e.set(e,o)}
