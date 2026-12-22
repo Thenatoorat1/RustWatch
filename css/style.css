@@ -121,8 +121,6 @@ button{font:inherit;cursor:pointer}
 #objs.min .stats{margin-top:3px;padding-top:4px;border-top:0}
 #wavep{background:linear-gradient(90deg,rgba(18,20,23,.55),rgba(18,20,23,.7))}
 
-#bUp{position:absolute;right:8px;top:7px;pointer-events:auto;padding:3px 9px;font:700 12px Rajdhani,system-ui;letter-spacing:.08em;background:linear-gradient(#f08a24,#b8610f);color:#140c04;border:1.5px solid #ffcf8a;border-radius:0;cursor:pointer}
-#bUp:disabled{opacity:.45;cursor:not-allowed}
 .slot.act{border-color:#ffd23c;background:linear-gradient(#4a3a14,#1a1511);box-shadow:0 0 0 2px #ffd23c inset}
 
 #menu{background:radial-gradient(ellipse at center,rgba(8,9,11,.1),rgba(8,9,11,.78) 90%),linear-gradient(rgba(8,9,11,.1),rgba(8,9,11,.3)),url(../assets/bg.jpg) center/cover}
@@ -161,7 +159,6 @@ body.gl2d #gl{display:none}
 #gfx{z-index:11}#pm input[type=range]{width:180px;accent-color:#f08a24}#pm .in>button{margin-top:4px}
 #fpsC{white-space:pre;position:absolute;left:8px;bottom:150px;z-index:5;font:700 13px Rajdhani,system-ui;background:rgba(10,11,13,.7);padding:2px 8px;border:1px solid #444;pointer-events:none}
 
-#bSell{position:absolute;right:8px;top:36px;pointer-events:auto;padding:3px 9px;font:700 12px Rajdhani,system-ui;letter-spacing:.08em;background:linear-gradient(#3a3f45,#23272b);color:#ffd23c;border:1.5px solid #ffd23c;border-radius:0;cursor:pointer}
 #ufl{position:fixed;z-index:40;transform:translate(-50%,-100%);gap:8px;pointer-events:none}
 #ufl button{pointer-events:auto;width:46px;height:50px;padding:2px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 12px Rajdhani,system-ui;cursor:pointer;border:1.5px solid #ffcf8a;border-radius:8px;box-shadow:0 3px 8px rgba(0,0,0,.6);touch-action:manipulation}
 #ufl svg{width:24px;height:24px}#ufl i{font-style:normal;line-height:1}
@@ -169,3 +166,15 @@ body.gl2d #gl{display:none}
 #fSell{background:linear-gradient(#3a3f45,#1c1f23);color:#ffd23c;border-color:#ffd23c}
 #ufl button:disabled{opacity:.4;cursor:not-allowed}
 @media (pointer:coarse){#ufl button{width:54px;height:58px}}
+
+/* małe przyciski ikonowe w panelu wybranej jednostki (spójne z #ufl nad jednostką); opis w dymku po najechaniu */
+#sBtns{position:absolute;right:8px;top:8px;bottom:8px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;pointer-events:none}
+#sBtns button{pointer-events:auto;position:relative;width:46px;flex:1;min-height:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 11px Rajdhani,system-ui;cursor:pointer;border:1.5px solid #ffcf8a;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.6);touch-action:manipulation}
+#sBtns svg{width:18px;height:18px}#sBtns i{font-style:normal;line-height:1}
+#bUp{background:linear-gradient(#f08a24,#b8610f);color:#140c04}
+#bSell{background:linear-gradient(#3a3f45,#1c1f23);color:#ffd23c;border-color:#ffd23c}
+#sBtns button:disabled{opacity:.4;cursor:not-allowed}
+#sBtns button::after{content:attr(data-tip);position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);white-space:nowrap;padding:4px 8px;background:#0c0d0f;color:#f1e7d6;border:1px solid #ffcf8a;border-radius:4px;font:600 13px Rajdhani,system-ui;letter-spacing:.04em;opacity:0;pointer-events:none;transition:opacity .12s;z-index:60}
+@media (hover:hover){#sBtns button:hover::after{opacity:1}}
+#selp .sinfo{padding-right:54px}
+@media (pointer:coarse){#sBtns button{width:50px}#selp .sinfo{padding-right:58px}}

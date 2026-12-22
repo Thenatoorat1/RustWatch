@@ -20,14 +20,19 @@ window.GuardAnim={
   }
 };
 /* Wieża (assets/obj/watch.png, 420x596): szerokość na ekranie W, kotwica = środek czterech stóp (gx,gy jako ułamki), GY0 = przesunięcie kotwicy względem pola, DECK = wysokość platformy nad ziemią. Na wieży zawsze stoi Snajper (typ 2). */
-window.Tower={W:96,gx:205/420,gy:485/596,GY0:6,TYPE:2,EXTRA:5,FP:.9};
-Tower.DECK=Math.round(310/420*Tower.W);
+window.Tower={W:110,gx:240/480,gy:455/600,GY0:6,TYPE:2,EXTRA:5,FP:.9};
+/* 4 widoki wieży (assets/obj/watch_<ul|ur|lr|ll>.png, 480x600, kotwica = środek czterech stóp, stopy na jednej linii, ta sama skala). Reguła: drabina zwrócona ku środkowi mapy, więc wieża w lewym-górnym rogu pokazuje widok "ul" (drabina po prawej-przodzie) itd. cx,cy = środek platformy w pikselach obrazu (tam staje strażnik). */
+Tower.V={ul:{cx:238,cy:163},ur:{cx:240,cy:183},lr:{cx:240,cy:176},ll:{cx:236,cy:178}};
+Tower.key=(x,y,CX,CY)=>(y<CY?'u':'l')+(x<CX?'l':'r');
+Tower.dk=v=>(455-Tower.V[v].cy)/480*Tower.W;   // wysokość platformy nad ziemią (px ekranu)
+Tower.dx=v=>(Tower.V[v].cx-240)/480*Tower.W;   // przesunięcie środka platformy względem kotwicy
 Tower.cost=(s,cost)=>cost(s,Tower.TYPE)+Tower.EXTRA;
 window.Assets=(()=>{
   const names=['bg','core','belt','base_0','base_1','base_2'];
   for(let i=0;i<6;i++)names.push('unit_'+i);   // Strzelec, Karabin, Snajper, Moździerz, Mróz, Piła
   for(let i=0;i<10;i++)names.push('enemy_'+i); // Pełzak ... Boss
   for(const n of ['sedan','sedan2','pickup','pickup2','trailer','crates','crates2','sandbag','fence','tent','bunker','hut','hut2','hangar','genny','tank','barrier','busstop','tarp','fence2','fire','tree','tree2','dish','tower','bush'])names.push('o_'+n);
+  for(const v of ['ul','ur','lr','ll'])names.push('o_watch_'+v);
   names.push('path_a','path_b','w_bagA','w_bagB','w_horiz','w_jersey','w_vert','w_fenceA','w_sand_h','w_sand_v','w_fence_h','w_fence_v','w_jersey_h','w_jersey_v','o_watch');
   names.push('guard_walk','guard_shoot','sniper_walk','sniper_shoot','shooter_walk','shooter_shoot','mortar_walk','mortar_shoot','cryo_walk','cryo_shoot','saw_walk','saw_shoot'); // arkusze animacji strażników (Karabin, Snajper): 8x8 klatek po 192 px (wiersze: S,SW,W,NW,N,NE,E,SE); *_shoot = chodzenie ze strzelaniem
   const imgs={};
@@ -43,7 +48,7 @@ window.Assets=(()=>{
   // cx = środek podstawy (ułamek szerokości), w = szerokość podstawy (ułamek szerokości)
   const footC={};
   function foot(n){
-    if(n==='o_watch')return {b:Tower.gy,cx:Tower.gx,w:Tower.FP};
+    if(n.startsWith('o_watch'))return {b:Tower.gy,cx:Tower.gx,w:Tower.FP};
     if(footC[n])return footC[n];
     const im=imgs[n];if(!im)return{b:.96,cx:.5,w:.7};
     const sc=Math.min(1,120/im.width),W=Math.max(8,Math.round(im.width*sc)),H=Math.max(8,Math.round(im.height*sc));
