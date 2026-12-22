@@ -160,11 +160,13 @@ function buildGfxUI(){
 let mapSel=0;const MAXW=12,UPC=[40,70,110];let wallMode=false,towerMode=false,hov=null,lastType=0,BOX={bx:600,by0:400,by1:330};
 const wallCost=()=>25+5*S.walls.length;
 const CAT={sedan:[130,.17,2],sedan2:[130,.17,2],pickup:[135,.17,2],pickup2:[130,.17,2],trailer:[190,.17,3],crates:[100,.3,1],crates2:[100,.3,1],sandbag:[120,.15,3],fence:[120,.13,3],tent:[130,.22,2],bunker:[140,.28,1],hut:[100,.3,1],hut2:[100,.3,1],hangar:[150,.2,3],genny:[90,.25,1],tank:[140,.18,2],barrier:[130,.14,3],busstop:[110,.18,2],tarp:[100,.28,1],fence2:[100,.14,2],fire:[60,.3,1],tree:[46,.2,1],tree2:[46,.2,1],dish:[80,.2,1],tower:[64,.25,1],bush:[70,.0,1]};
-const DECOR_POOL=['sedan','sedan2','pickup','pickup2','trailer','crates','crates2','sandbag','sandbag','fence','tent','bunker','hut','hut2','hangar','genny','tank','barrier','busstop','tarp','fence2','fire','tree','tree2','dish','tower'];
+const DECOR_POOL=['sedan','sedan2','pickup','pickup2','trailer','crates','crates2','sandbag','sandbag','fence','tent','bunker','hut','hut2','hangar','genny','tank','barrier','busstop','tarp','fence2','fire','dish','tower'];
 /* Las na brzegach: lista sprite'ów w jednym miejscu. Pliki assets/obj/<nazwa>.png ładują się opcjonalnie (brak pliku = pominięty). Waga = jak często losowany, FOREST_W = mnożnik szerokości względem CAT. */
-const FOREST=[['tree',3],['tree2',3],['bush',5],['tree3',3],['tree_pine',3],['tree_pine2',2],['tree_dead',2],['bush2',2],['bush_dead',2]],FOREST_W={tree:1.5,tree2:1.5,bush:1.2},FOREST_MAX=150,FOREST_DEPTH=190;
-CAT.tree3=[70,.18,1];CAT.tree_pine=[64,.16,1];CAT.tree_pine2=[64,.16,1];CAT.tree_dead=[60,.14,1];CAT.bush2=[70,.0,1];CAT.bush_dead=[60,.0,1];
-function pickForest(q){const av=FOREST.filter(f=>Assets.img('o_'+f[0]));if(!av.length)return null;let t=av.reduce((a,f)=>a+f[1],0)*q;for(const f of av){t-=f[1];if(t<=0)return f[0]}return av[av.length-1][0]}
+const FOREST=[['tree_oak',3,150,.09],['tree_leaf',3,160,.08],['tree_spruce',3,180,.07],['tree_pine',2,170,.06],['tree_dead',1.5,135,.07],['tree_split',1,130,.07],['bush_green',3,44,0],['bush_pink',2,42,0],['bush_thorn',2,44,0],['bush_dry',2,40,0]],FOREST_MAX=165,FOREST_DEPTH=200;
+for(const f of FOREST)for(let i=1;i<=5;i++)CAT[f[0]+i]=[f[2],0,1];
+/* wybór klasy i wariantu (1-5) z dostępnych obrazków; zwraca [nazwa, wysokość bazowa, promień pnia (ułamek szerokości)] */
+function pickForest(r){const av=FOREST.filter(f=>Assets.img('o_'+f[0]+'1'));if(!av.length)return null;let t=av.reduce((a,f)=>a+f[1],0)*r();let f=av[av.length-1];for(const q of av){t-=q[1];if(t<=0){f=q;break}}
+ const vs=[];for(let i=1;i<=5;i++)if(Assets.img('o_'+f[0]+i))vs.push(i);return[f[0]+vs[Math.floor(r()*vs.length)],f[2],f[3]]}
 function makeDecor(){
  let sd=(mapSel+1)*7919;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
  const out=[],obs=[];
@@ -183,7 +185,8 @@ function makeDecor(){
   out.push({nm,x,y,w,h});for(const c of cs)obs.push({x:c.x,y:c.y,r:c.r,th:c.r,hl:0,ang:0,hp:Infinity,max:1})
  }
  for(let tries=0;tries<500&&out.length<15+24;tries++){
-  const nm=['tree','tree2','bush','bush','bush'][Math.floor(r()*5)],[w,rf,n]=CAT[nm],im=Assets.img('o_'+nm);
+  const pv=pickForest(r);if(!pv)break;if(!pv[0].startsWith('bush'))continue; // w głębi mapy tylko krzaki
+  const nm=pv[0],im=Assets.img('o_'+nm),w=Math.round(pv[1]*(.8+r()*.4)*im.width/im.height),rf=0;
   const h=im?w*im.height/im.width:w*.6,x=CX+(r()*2-1)*(BOX.bx-50),y=CY-BOX.by0+50+r()*(BOX.by0+BOX.by1-90),cr=w*rf;
   if(inPoly(x,y)||nearestTrack(x,y).dist<64)continue;
   let ok=true;for(const t of S.sites)if(Math.hypot(t.x-x,t.y-y)<70)ok=false;
@@ -192,20 +195,26 @@ function makeDecor(){
   out.push({nm,x,y,w,h});if(cr>0)obs.push({x,y:y-h*.15,r:cr,th:cr,hl:0,ang:0,hp:Infinity,max:1})
  }
 
- // zalesiony pas przy krawędziach mapy: gęsty przy brzegu, rzedniejący ku środkowi; omija tor, bazę, miejsca wież
- for(let tries=0,cnt=0;tries<2600&&cnt<FOREST_MAX;tries++){
-  const nm=pickForest(r());if(!nm)break;const im=Assets.img('o_'+nm),[bw0]=CAT[nm]||[60],sc=.9+r()*.7,w=Math.round(bw0*sc*(FOREST_W[nm]||1));
+ // zalesiony pas przy krawędziach mapy: gęsty przy brzegu, rzedniejący ku środkowi; omija tor, bazy, miejsca wież i istniejące przeszkody.
+ // Kotwica = podstawa pnia (dół sprite'a), losowa skala i odbicie lustrzane; drzewa blokują tylko pniem, krzaki wcale.
+ const Bs=baseList(M);
+ for(let tries=0,cnt=0;tries<3200&&cnt<FOREST_MAX;tries++){
+  const pv=pickForest(r);if(!pv)break;const nm=pv[0],im=Assets.img('o_'+nm),bush=nm.startsWith('bush'),sc=.8+r()*.55;
+  const h=Math.round(pv[1]*sc),w=Math.round(h*im.width/im.height),flip=r()<.5?-1:1;
   const x=CX+(r()*2-1)*(BOX.bx+40),y=CY-BOX.by0-20+r()*(BOX.by0+BOX.by1+40);
   const d=Math.min(BOX.bx-Math.abs(x-CX),y-(CY-BOX.by0),CY+BOX.by1-y); // odległość od krawędzi (ujemna = poza)
   if(d<-40||d>FOREST_DEPTH)continue;
-  if(r()>Math.pow(1-(d+40)/(FOREST_DEPTH+40),1.4))continue;
-  const h=im?w*im.height/im.width:w*1.4,cr=Math.max(6,w*.18);
-  if(inPoly(x,y)||nearestTrack(x,y).dist<cr+70)continue;
-  let ok=true;for(const t of S.sites)if(Math.hypot(t.x-x,t.y-y)<cr+80){ok=false;break}
+  if(r()>Math.pow(1-(d+40)/(FOREST_DEPTH+40),1.3)*(bush?1:.9))continue;
+  const cr=bush?0:Math.max(5,w*pv[2]);
+  if(inPoly(x,y)||nearestTrack(x,y).dist<(bush?40:56)+cr)continue;
+  if(!bush&&nearestTrack(x,y-h*.5).dist<30+w*.32)continue; // korona nie zasłania toru
+  let ok=true;for(const t of S.sites)if(Math.hypot(t.x-x,t.y-y)<cr+(bush?60:80)){ok=false;break}
   if(!ok)continue;
-  for(const o of obs)if(Math.hypot(o.x-x,o.y-(y-h*.12))<o.r+cr+(o.hp===Infinity&&o.r>20?14:-4)){ok=false;break}
+  for(const b of Bs)if(Math.hypot(x-(CX+b.x),y-(CY+b.y))<b.bw*.55+(bush?20:40)){ok=false;break}
   if(!ok)continue;
-  out.push({nm,x,y,w,h});cnt++;obs.push({x,y:y-h*.12,r:cr,th:cr,hl:0,ang:0,hp:Infinity,max:1})
+  for(const o of obs)if(Math.hypot(o.x-x,o.y-(y-h*.1))<o.r+Math.max(cr,w*.1)+(o.hp===Infinity&&o.r>20?10:-2)){ok=false;break}
+  if(!ok)continue;
+  out.push({nm,x,y,w,h,flip});cnt++;if(cr>0)obs.push({x,y:y-h*.05,r:cr,th:cr,hl:0,ang:0,hp:Infinity,max:1})
  }
  S.decor=out;S.obs=obs;fieldDirty=true;
 }
@@ -763,8 +772,8 @@ function draw(){
   g.restore()
  }});
  if(!GLON)for(const d of S.decor)list.push({y:baseY('o_'+d.nm,d.y,d.w,d.h),f:()=>{
-  const im=Assets.img('o_'+d.nm);if(im)objShadow('o_'+d.nm,d.x,d.y,d.w,d.h);
-  if(im)g.drawImage(im,d.x-d.w/2,d.y-d.h,d.w,d.h);else{g.fillStyle='#5a4a3a';g.fillRect(d.x-d.w/2,d.y-d.h,d.w,d.h)}
+  const im=Assets.img('o_'+d.nm);if(im)objShadow('o_'+d.nm,d.x,d.y,d.w,d.h,d.flip);
+  if(im){if(d.flip<0){g.save();g.translate(d.x,d.y);g.scale(-1,1);g.drawImage(im,-d.w/2,-d.h,d.w,d.h);g.restore()}else g.drawImage(im,d.x-d.w/2,d.y-d.h,d.w,d.h)}else{g.fillStyle='#5a4a3a';g.fillRect(d.x-d.w/2,d.y-d.h,d.w,d.h)}
  }});
  for(const w of S.walls)list.push({y:w.y,f:()=>{
   const fr=w.hp/w.max,ws=wallSprite(w),nm=ws.nm,flip=ws.flip;

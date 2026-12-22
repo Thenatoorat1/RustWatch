@@ -83,7 +83,7 @@ window.GL=(()=>{
     // statyczne: dekoracje
     for(const d of S.decor){
       const t=T('o_'+d.nm);if(!t)continue;
-      const sp=new PIXI.Sprite(t);sp.anchor.set(.5,1);sp.position.set(d.x,d.y);sp.width=d.w;sp.height=d.h;const fs=footShadow('o_'+d.nm,t,d.x,d.y,d.w,d.h);sp.zIndex=fs.by;ents.addChild(sp);
+      const sp=new PIXI.Sprite(t);sp.anchor.set(.5,1);sp.position.set(d.x,d.y);sp.width=d.w;sp.height=d.h;if(d.flip<0)sp.scale.x=-Math.abs(sp.scale.x);const fs=footShadow('o_'+d.nm,t,d.x,d.y,d.w,d.h,d.flip);sp.zIndex=fs.by;ents.addChild(sp);
       const sh=fs.sh;
       decorSp.push({sp,sh,kind:d.nm});
       if(d.nm==='fire'){const gl=new PIXI.Sprite(TX.glow);gl.anchor.set(.5);gl.position.set(d.x,d.y-d.h*.35);gl.blendMode='add';gl.scale.set(1.5);lightL.addChild(gl);glows.push({gl,ph:Math.random()*9,base:1.5})}
