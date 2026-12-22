@@ -127,7 +127,7 @@ window.GL=(()=>{
     if(u.fixed)o.sh.visible=false;else{o.sh.visible=true;setM(o.sh,k,0,-.75*k,-.38*k,u.x,feet)}
   }
   function guard(u,now,ctx){
-    if(u.type===GuardAnim.TYPE&&GuardAnim.ok())return guardSheet(u,now,ctx);
+    if(GuardAnim.ok(u.type))return guardSheet(u,now,ctx);
     let o=pool.u.get(u);const t=T('unit_'+u.type);if(!t)return;
     const sz=u.fixed?66:84,sp=t.width,split=Math.round(sp*.56),k=sz/sp,top=-sz/2,cut=split*k;
     if(!o){o={c:new PIXI.Container(),l:new PIXI.Sprite(sub('unit_'+u.type,'L',[0,split-3,sp,sp-split+3])),t:new PIXI.Sprite(sub('unit_'+u.type,'T',[0,0,sp,split+2])),sh:new PIXI.Sprite(t)};
