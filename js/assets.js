@@ -19,14 +19,22 @@ window.GuardAnim={
     return {sheet,row:GuardAnim.row(ang),col:((col%8)+8)%8};
   }
 };
-/* Animacja pełzaka 'Rój' (ENEMIES[4]): arkusze assets/crawl_walk.png (czołganie) i crawl_attack.png (atak), 8x8 klatek po 192 px, wiersze S,SW,W,NW,N,NE,E,SE.
-   Stała linia ciała przy ziemi: w każdym wierszu dół bryły stoi na y=180 (FEET), więc kotwica = FEET. SH = szerokość cienia (ułamek rozmiaru) zależnie od wiersza. */
-window.CrawlAnim={CELL:192,FEET:180/192,K:1.05,STRIDE:34,SH:[.42,.56,.72,.56,.42,.56,.72,.56],
-  ok:()=>!!(Assets.img('crawl_walk')&&Assets.img('crawl_attack')),
+/* Animacje wrogów z arkuszy (webp): assets/zom_<typ>_walk.webp (chód/bieg/czołganie) i zom_<typ>_att.webp (atak przy bazie/barykadzie), 8x8 klatek po 192 px, wiersze S,SW,W,NW,N,NE,E,SE.
+   Typy: 0 Pełzak (zombie), 1 Biegacz (bieg), 2 Grubas, 4 Rój (czołganie). Stała linia stóp/ciała przy ziemi: w każdej klatce dół bryły stoi na y=180 (FEET), więc kotwica = FEET.
+   K = skala względem sz wroga, ST = droga (px) na jeden cykl 8 klatek chodu, FPS = tempo ataku, SH = szerokość cienia (ułamek rozmiaru; tablica = zależnie od wiersza, dla pełzaka).
+   Wrogowie bez arkuszy zostają przy statycznym sprite'cie z animacją proceduralną. */
+window.EnemyAnim={CELL:192,FEET:180/192,
+  T:{0:{walk:'zom_0_walk',att:'zom_0_att',K:.95,ST:46,FPS:9,SH:.34},
+     1:{walk:'zom_1_walk',att:'zom_1_att',K:.87,ST:62,FPS:12,SH:.32},
+     2:{walk:'zom_2_walk',att:'zom_2_att',K:.94,ST:44,FPS:8,SH:.46},
+     4:{walk:'zom_4_walk',att:'zom_4_att',K:1.05,ST:34,FPS:9,SH:[.42,.56,.72,.56,.42,.56,.72,.56],crawl:1}},
+  has:k=>!!EnemyAnim.T[k],
+  ok:k=>{const t=EnemyAnim.T[k];return !!(t&&Assets.img(t.walk)&&Assets.img(t.att))},
+  sw:(t,row,S)=>(Array.isArray(t.SH)?t.SH[row]:t.SH)*S,
   pick(e,now,CX,CY,att){
-    const ang=att?Math.atan2(CY-e.y,CX-e.x):Math.atan2(e.uy===undefined?CY-e.y:e.uy,e.ux===undefined?CX-e.x:e.ux);
-    const col=att?Math.floor(now*9+(e.x*.13))%8:Math.floor((e.tr||0)/CrawlAnim.STRIDE*8)%8;
-    return {sheet:att?'crawl_attack':'crawl_walk',row:GuardAnim.row(ang),col:((col%8)+8)%8};
+    const t=EnemyAnim.T[e.k],ang=att?Math.atan2(CY-e.y,CX-e.x):Math.atan2(e.uy===undefined?CY-e.y:e.uy,e.ux===undefined?CX-e.x:e.ux);
+    const col=att?Math.floor(now*t.FPS+(e.x*.13))%8:Math.floor((e.tr||0)/t.ST*8)%8;
+    return e.af={sheet:att?t.att:t.walk,row:GuardAnim.row(ang),col:((col%8)+8)%8,t};
   }
 };
 /* Wieża (assets/obj/watch.png, 420x596): szerokość na ekranie W, kotwica = środek czterech stóp (gx,gy jako ułamki), GY0 = przesunięcie kotwicy względem pola, DECK = wysokość platformy nad ziemią. Na wieży zawsze stoi Snajper (typ 2). */
@@ -46,14 +54,15 @@ window.Assets=(()=>{
   for(const c of ['tree_oak','tree_leaf','tree_spruce','tree_pine','tree_dead','tree_split','bush_green','bush_pink','bush_thorn','bush_dry'])for(let i=1;i<=5;i++)names.push('o_'+c+i);
   for(const v of ['ul','ur','lr','ll'])names.push('o_watch_'+v);
   names.push('path_a','path_b','w_bagA','w_bagB','w_horiz','w_jersey','w_vert','w_fenceA','w_sand_h','w_sand_v','w_fence_h','w_fence_v','w_jersey_h','w_jersey_v','o_watch');
-  names.push('crawl_walk','crawl_attack','guard_walk','guard_shoot','sniper_walk','sniper_shoot','shooter_walk','shooter_shoot','mortar_walk','mortar_shoot','cryo_walk','cryo_shoot','saw_walk','saw_shoot'); // arkusze animacji strażników (Karabin, Snajper): 8x8 klatek po 192 px (wiersze: S,SW,W,NW,N,NE,E,SE); *_shoot = chodzenie ze strzelaniem
+  for(const k of [0,1,2,4])names.push('zom_'+k+'_walk','zom_'+k+'_att'); // arkusze animacji wrogów (webp)
+  names.push('guard_walk','guard_shoot','sniper_walk','sniper_shoot','shooter_walk','shooter_shoot','mortar_walk','mortar_shoot','cryo_walk','cryo_shoot','saw_walk','saw_shoot'); // arkusze animacji strażników (Karabin, Snajper): 8x8 klatek po 192 px (wiersze: S,SW,W,NW,N,NE,E,SE); *_shoot = chodzenie ze strzelaniem
   const imgs={};
   function load(){
     return Promise.all(names.map(n=>new Promise(res=>{
       const im=new Image();
       im.onload=()=>{imgs[n]=im;res()};
       im.onerror=()=>res();           // brak pliku to nie błąd
-      im.src=(n.startsWith('w_')?'assets/wall/'+n.slice(2)+'.png':n.startsWith('o_')?'assets/obj/'+n.slice(2)+(/^o_(tree|bush)_[a-z]+\d$/.test(n)?'.webp':'.png'):'assets/'+n+((n==='bg'||n.startsWith('path_'))?'.jpg':'.png'))+'?v='+(window.VERSION||'');
+      im.src=(n.startsWith('w_')?'assets/wall/'+n.slice(2)+'.png':n.startsWith('o_')?'assets/obj/'+n.slice(2)+(/^o_(tree|bush)_[a-z]+\d$/.test(n)?'.webp':'.png'):'assets/'+n+((n==='bg'||n.startsWith('path_'))?'.jpg':n.startsWith('zom_')?'.webp':'.png'))+'?v='+(window.VERSION||'');
     })));
   }
   // Podstawa (kontakt z ziemią) wyliczona z alfa-maski: b = dolna krawędź bryły (ułamek wysokości, bez luźnych chwastów/gruzu),

@@ -151,10 +151,10 @@ window.GL=(()=>{
   }
   function enemy(e,now,ctx,M,CX,CY){
     const d=ctx.ENEMIES[e.k],t=T('enemy_'+e.k);if(!t)return;const sz=d.sz||d.r*5.4;
-    if(d.crawl&&CrawlAnim.ok()){ // pełzak z arkuszy (8 kierunków, czołganie/atak), kotwica = stała linia ciała, płaski cień-plama
-      const tb=e.tb||{x:CX,y:CY,reach:M.reach},nd=Math.hypot(tb.x-e.x,tb.y-e.y),att=nd<tb.reach+46,f=CrawlAnim.pick(e,now,tb.x,tb.y,att),C=CrawlAnim.CELL,S=sz*CrawlAnim.K,gy=e.y+sz*.38,w=CrawlAnim.SH[f.row]*S;
+    if(EnemyAnim.ok(e.k)){ // wróg z arkuszy (8 kierunków, chód/bieg/czołganie i atak), kotwica = stała linia stóp, płaski cień-plama
+      const tb=e.tb||{x:CX,y:CY,reach:M.reach},nd=Math.hypot(tb.x-e.x,tb.y-e.y),att=nd<tb.reach+46,f=EnemyAnim.pick(e,now,tb.x,tb.y,att),C=EnemyAnim.CELL,S=sz*f.t.K,gy=e.y+sz*.38,w=EnemyAnim.sw(f.t,f.row,S);
       const tx=sub(f.sheet,f.row*8+f.col,[f.col*C,f.row*C,C,C]);
-      let o=pool.e.get(e);if(!o||!o.cr){if(o){o.s.destroy();o.bl.destroy()}o={cr:1,s:new PIXI.Sprite(tx),bl:new PIXI.Sprite(TX.blob)};o.s.anchor.set(.5,CrawlAnim.FEET);o.bl.anchor.set(.5);o.bl.tint=0;o.bl.alpha=.5;ents.addChild(o.s);shadowL.addChild(o.bl);pool.e.set(e,o)}
+      let o=pool.e.get(e);if(!o||!o.cr){if(o){o.s.destroy();o.bl.destroy()}o={cr:1,s:new PIXI.Sprite(tx),bl:new PIXI.Sprite(TX.blob)};o.s.anchor.set(.5,EnemyAnim.FEET);o.bl.anchor.set(.5);o.bl.tint=0;o.bl.alpha=.5;ents.addChild(o.s);shadowL.addChild(o.bl);pool.e.set(e,o)}
       o.seen=ctx.fr;o.s.texture=tx;o.s.position.set(e.x,gy);o.s.scale.set(S/C);o.s.zIndex=e.y;o.s.tint=e.flash>0?0xff9c8c:0xffffff;
       o.bl.width=w*1.05;o.bl.height=w*.26;o.bl.position.set(e.x,gy-1);return}
     if(d.crawl){ // pełzak: kotwica przy dolnej krawędzi ciała, płaski cień-plama pod ciałem, falowanie bez podskoków
@@ -171,6 +171,12 @@ window.GL=(()=>{
   }
   function dying(q,ctx){
     const d=ctx.ENEMIES[q.k],t=T('enemy_'+q.k);if(!t)return;const sz=d.sz||d.r*5.4;
+    if(q.af&&EnemyAnim.ok(q.k)){ // martwy wróg z arkusza: ostatnia klatka, upadek (legged) lub spłaszczenie (pełzak)
+      const a=q.af,C=EnemyAnim.CELL,S=sz*a.t.K,tx=sub(a.sheet,a.row*8+a.col,[a.col*C,a.row*C,C,C]),e1=Math.min(1,q.t/.35),ez=1-Math.pow(1-e1,3);
+      let o=pool.d.get(q);if(!o){o={s:new PIXI.Sprite(tx)};o.s.anchor.set(.5,EnemyAnim.FEET);ents.addChild(o.s);pool.d.set(q,o)}
+      o.seen=ctx.fr;o.s.texture=tx;o.s.position.set(q.x,q.y+sz*.38);o.s.alpha=Math.max(0,1-Math.max(0,q.t-.45)/.35);o.s.zIndex=q.y-1;
+      if(a.t.crawl){o.s.rotation=0;o.s.scale.set(q.face*S/C*(1+ez*.08),S/C*(1-ez*.35))}else{o.s.rotation=q.face*ez*Math.PI/2*.92;o.s.scale.set(S/C)}
+      return}
     let o=pool.d.get(q);if(!o){o={s:new PIXI.Sprite(t)};o.s.anchor.set(.5,d.crawl?Assets.foot('enemy_'+q.k).b:.8);ents.addChild(o.s);pool.d.set(q,o)}
     o.seen=ctx.fr;const e1=Math.min(1,q.t/.35),ez=1-Math.pow(1-e1,3);
     if(d.crawl){o.s.position.set(q.x,q.y+sz*.38);o.s.rotation=0;o.s.scale.set(q.face*sz/t.width*(1+ez*.08),sz/t.height*(1-ez*.35));o.s.alpha=Math.max(0,1-Math.max(0,q.t-.45)/.35);o.s.zIndex=q.y-1;return}
