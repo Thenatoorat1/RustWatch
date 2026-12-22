@@ -180,3 +180,23 @@ body.gl2d #gl{display:none}
 @media (pointer:coarse){#sBtns button{width:50px}#selp .sinfo{padding-right:58px}}
 #ufl button::after{content:'';position:absolute;inset:-8px -4px}
 #ufl button{position:relative}
+
+/* ---------- ekran startowy, przesuwalny panel, kompaktowy pasek fali ---------- */
+#splash{z-index:13;background:radial-gradient(ellipse at center,rgba(8,9,11,.1),rgba(8,9,11,.8) 90%),url(../assets/bg.jpg) center/cover}
+#logo2{width:min(820px,94vw);height:auto;filter:drop-shadow(0 6px 16px rgba(0,0,0,.8))}
+#go{font-size:26px!important;padding:14px 48px!important}
+#selp{pointer-events:auto;cursor:grab;touch-action:none}
+#selp:active{cursor:grabbing}
+#grip{position:absolute;left:50%;top:2px;width:34px;height:4px;margin-left:-17px;background:#5a5f66;border-radius:2px}
+#hb{display:none}
+#wrap.portrait #selp.idle{display:none}
+#wrap.portrait #wavep{display:flex;align-items:center;gap:8px;padding:4px 8px;text-align:left}
+#wrap.portrait #hb{display:flex;align-items:center;gap:6px;flex:none;width:112px}
+#hb img{width:40px;height:40px;object-fit:contain;flex:none;border:1px solid #5a5f66;background:radial-gradient(#3a3d41,#121315)}
+.hbb{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.hbb .seg i{height:5px}
+#wrap.portrait #wmain{flex:1;min-width:0;text-align:center}
+#wrap.portrait #wavep .tab{font-size:12px;letter-spacing:.1em}
+#wrap.portrait #wList{min-height:0;margin-top:2px;gap:4px}
+#wrap.portrait .wp{width:32px;height:32px}
+#wrap.portrait .wp i{font-size:11px}
