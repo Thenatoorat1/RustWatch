@@ -160,3 +160,12 @@ body.gl2d #gl{display:none}
 #bar2 .wb.rot small{font-size:9px;color:var(--mut);letter-spacing:.1em}
 #gfx{z-index:11}#pm input[type=range]{width:180px;accent-color:#f08a24}#pm .in>button{margin-top:4px}
 #fpsC{white-space:pre;position:absolute;left:8px;bottom:150px;z-index:5;font:700 13px Rajdhani,system-ui;background:rgba(10,11,13,.7);padding:2px 8px;border:1px solid #444;pointer-events:none}
+
+#bSell{position:absolute;right:8px;top:36px;pointer-events:auto;padding:3px 9px;font:700 12px Rajdhani,system-ui;letter-spacing:.08em;background:linear-gradient(#3a3f45,#23272b);color:#ffd23c;border:1.5px solid #ffd23c;border-radius:0;cursor:pointer}
+#ufl{position:fixed;z-index:40;transform:translate(-50%,-100%);gap:8px;pointer-events:none}
+#ufl button{pointer-events:auto;width:46px;height:50px;padding:2px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 12px Rajdhani,system-ui;cursor:pointer;border:1.5px solid #ffcf8a;border-radius:8px;box-shadow:0 3px 8px rgba(0,0,0,.6);touch-action:manipulation}
+#ufl svg{width:24px;height:24px}#ufl i{font-style:normal;line-height:1}
+#fUp{background:linear-gradient(#f08a24,#b8610f);color:#140c04}
+#fSell{background:linear-gradient(#3a3f45,#1c1f23);color:#ffd23c;border-color:#ffd23c}
+#ufl button:disabled{opacity:.4;cursor:not-allowed}
+@media (pointer:coarse){#ufl button{width:54px;height:58px}}

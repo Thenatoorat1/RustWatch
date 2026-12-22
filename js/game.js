@@ -265,6 +265,13 @@ function placeTower(t,site){
 function upgrade(){
  if(!sel||!S||!S.units.includes(sel))return;const c=UPC[sel.up||0];if(c==null||S.gold<c)return;
  S.gold-=c;sel.up=(sel.up||0)+1;Sfx.play('merge');S.fx.push({x:sel.x,y:sel.y,r:30,t:.25,col:'#6fe3ff',ring:1});updShop()}
+const SELLK=.6;
+function unitVal(u){let v=UNITS[u.type].cost*Math.pow(2,u.lvl-1);for(let i=0;i<(u.up||0);i++)v+=UPC[i];if(u.fixed)v+=Tower.EXTRA;return v}
+const sellVal=u=>Math.round(unitVal(u)*SELLK);
+function sell(){
+ if(!sel||!S||!S.units.includes(sel)||S.state==='over')return;const u=sel,v=sellVal(u);
+ S.gold+=v;if(u.site)u.site.u=null;S.units.splice(S.units.indexOf(u),1);Sfx.play('wallbuild');
+ S.fx.push({x:u.x,y:u.y,r:30,t:.25,col:'#ffd23c',ring:1});sel=null;updShop();toast('Sprzedano: +'+v+' ZŁ')}
 function addUnit(s,type,free){
  if(beltN(s)>=MAXU)return false;
  let best=0,bd=-1;
@@ -341,7 +348,7 @@ function update(dt){
  // pas
  for(const u of s.units){
   u.flash=Math.max(0,u.flash-dt);u.aimT=Math.max(0,(u.aimT||0)-dt);u.rec=Math.max(0,(u.rec||0)-dt*5);if(u.fixed)continue;
-  u.d+=45*m.belt*dt;
+  if(u!==sel)u.d+=45*m.belt*dt; // wybrany strażnik stoi w miejscu, by dało się kliknąć przyciski
   const p=posAt(u.d),p2=posAt(u.d+8);u.x=p[0];u.y=p[1];if(Math.abs(p2[0]-p[0])>1.5)u.mv=p2[0]<p[0]?-1:1;
  }
  // spawn
@@ -487,7 +494,7 @@ function buildBar(){
   tb.onmouseenter=()=>{const t=$('tip');t.innerHTML='<div class="th"><img src="assets/unit_'+Tower.TYPE+'.png" alt=""><b>WIEŻA SNAJPERA</b><span>'+(S?tCost(S):UNITS[Tower.TYPE].cost+Tower.EXTRA)+' ZŁ</span></div><p>Kliknij, aby podświetlić wolne pola, potem kliknij pole. Na platformie stoi Snajper (daleki zasięg, bonus wieży). Koszt: Snajper + '+Tower.EXTRA+' ZŁ.</p>';t.classList.remove('hide')};
   tb.onmouseleave=()=>$('tip').classList.add('hide');b2.appendChild(tb);
   const rb=document.createElement('button');rb.className='wb rot';rb.id='bRot';rb.title='Obróć barykadę (R)';rb.onclick=()=>rotWall(1);b2.appendChild(rb)}
- $('bUp').onclick=upgrade;wallUI();
+ $('bUp').onclick=upgrade;$('bSell').onclick=sell;$('fUp').onclick=upgrade;$('fSell').onclick=sell;wallUI();
  $('bP').onclick=togglePause;
  $('pmRes').onclick=closePm;$('vM').oninput=e=>Sfx.setVol('m',e.target.value/100);$('vS').oninput=e=>{Sfx.setVol('s',e.target.value/100)};$('vS').onchange=()=>Sfx.play('click');
  $('pmMenu').onclick=()=>{const b=$('pmMenu');if(b.textContent!=='Na pewno? Postęp przepadnie'){b.textContent='Na pewno? Postęp przepadnie';return}$('pm').classList.add('hide');$('pm').dataset.p='';paused=false;$('bP').textContent='Pauza';running=false;Sfx.music('menu');refreshMenuBoard();$('menu').classList.remove('hide')};
@@ -525,13 +532,14 @@ function updHud(){
   $('sImg').src='assets/portrait_'+sel.type+'.jpg';
   $('sName').textContent=b.n.toUpperCase();$('sSub').textContent=(sel.fixed?'WIEŻA':'STRAŻNIK')+' · POZ. '+sel.lvl+(sel.up?' · ★'+sel.up:'');
   const uc=UPC[sel.up||0],bu=$('bUp');bu.style.display='';bu.disabled=uc==null||S.gold<uc;bu.textContent=uc==null?'ULEPSZENIE MAKS.':'ULEPSZ · '+uc+' ZŁ';
+  const sb=$('bSell');sb.style.display='';sb.textContent='SPRZEDAJ · +'+sellVal(sel)+' ZŁ';
   $('sB1').className='seg or';$('sB1').innerHTML=seg(Math.max(1,Math.round(Math.min(1,st.dmg/st.rate/40)*10)),10);
   $('sB2').innerHTML=seg(Math.max(1,Math.round(Math.min(1,st.range/320)*10)),10);
  }else{
   $('sImg').src='assets/'+M.base+'.png';
   $('sName').textContent=M.n.toUpperCase();$('sSub').textContent='BAZA · ŻYCIE '+Math.ceil(S.core.hp)+' / '+S.core.max;
   $('sB1').className='seg r';$('sB1').innerHTML=seg(Math.round(10*S.core.hp/S.core.max),10);
-  $('sB2').innerHTML=seg(Math.round(10*beltN(S)/MAXU),10);$('bUp').style.display='none';
+  $('sB2').innerHTML=seg(Math.round(10*beltN(S)/MAXU),10);$('bUp').style.display='none';$('bSell').style.display='none';
  }
 }
 function updShop(){
@@ -798,6 +806,7 @@ function loop(t){
  const tB=performance.now();dgU+=(tB-tA-dgU)*.1;
  lfr++;fpsA+=Math.min(raw,1);fpsN++;if(fpsA>=.5){if(gfx.fps||gfx.diag){const f=Math.round(fpsN/fpsA),el=$('fpsC');el.textContent=f+' FPS'+(GLON?' · GL':' · 2D')+(gfx.diag&&S?'\nwrogów '+S.enemies.length+' · pocisków '+S.shots.length+' · fx '+S.fx.length+' · trupów '+S.dying.length+(GLON&&GL.stats?' · scena '+GL.stats().ents:'')+'\nlogika '+dgU.toFixed(1)+' ms · render '+dgD.toFixed(1)+' ms · fala '+S.wave+'\n'+(gfx.preset==='auto'?'auto:'+autoLevel:gfx.preset)+' · res '+(GL.settings?GL.settings.res:'-')+' · dpr '+cam.dpr+(performance.memory?' · '+Math.round(performance.memory.usedJSHeapSize/1048576)+' MB':''):'');el.style.color=f<30?'#ff6a5a':f<50?'#ffd23c':'#8fe388'}fpsA=fpsN=0}
  if(!(GL.settings&&GL.settings.fps===30&&(lfr&1)))draw();
+ placeFloat();
  dgD+=(performance.now()-tB-dgD)*.1;
  hudT-=dt;if(hudT<=0){hudT=.15;updShop()}
  // automatyczne obniżanie jakości, gdy gra zwalnia
@@ -809,6 +818,16 @@ function loop(t){
  requestAnimationFrame(loop);
 }
 
+/* ---------- przyciski nad wybraną jednostką ---------- */
+function placeFloat(){
+ const f=$('ufl');if(!f)return;
+ if(!(running&&S&&sel&&S.units.includes(sel))||paused||S.state==='cards'||wallMode||towerMode){f.style.display='none';return}
+ const r=C.getBoundingClientRect(),sz=sel.fixed?66:84,top=sel.fixed?sel.y-sz*.9-Tower.DECK:sel.y-sz*.5-28;
+ const px=r.left+cam.ox+sel.x*cam.sc,py=r.top+cam.oy+top*cam.sc;
+ f.style.display='flex';f.style.left=Math.max(60,Math.min(innerWidth-60,px))+'px';f.style.top=Math.max(48,py)+'px';
+ const uc=UPC[sel.up||0],sv=sellVal(sel);
+ $('fUp').disabled=uc==null||S.gold<uc;$('fUp').title=uc==null?'Maksymalne ulepszenie':'Ulepsz za '+uc+' ZŁ';$('fUpP').textContent=uc==null?'MAKS':uc;
+ $('fSell').title='Sprzedaj za '+sv+' ZŁ';$('fSellP').textContent='+'+sv}
 /* ---------- wejście ---------- */
 C.addEventListener('pointerdown',ev=>{
  if(!running||paused||S.state==='cards')return;

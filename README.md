@@ -64,6 +64,6 @@ Dźwięk efektów przez WebAudio (bufory zamiast nowego elementu Audio na każdy
 ## 0.16.4
 Diagnostyka w ustawieniach grafiki (wrogowie, pociski, fx, obiekty sceny, czas logiki i renderu, preset, res, dpr, pamięć). Tryb Canvas 2D: usunięto ctx.filter (brightness/sepia) przy błysku wroga i uszkodzonej barykadzie, bo wymusza wolne renderowanie programowe.
 
-## 0.24.0
+## 0.25.0
 - Nowa wieża: otwarta wieża obserwacyjna (assets/obj/watch.png), strażnik stoi na platformie, na wieży zawsze Snajper. Cena wieży = cena Snajpera + 5 ZŁ.
 - Animacje chodzenia i chodzenia ze strzelaniem (8 kierunków) dla Strzelca i Moździerza. Mróz i Piła nadal proceduralni.
