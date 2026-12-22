@@ -582,6 +582,13 @@ const shCache=new Map();
 function shImg(im){let c=shCache.get(im);if(!c){c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#0a0806';x.fillRect(0,0,c.width,c.height);shCache.set(im,c)}return c}
 function cast(im,x,y,w,h,flip){if(GL.settings&&GL.settings.shadows==='off')return;const c=shImg(im);g.save();g.globalAlpha=.34;g.translate(x,y);g.transform(1,0,-.75,-.38,0,0);if(flip<0)g.scale(-1,1);g.drawImage(c,-w/2,-h,w,h);g.restore()}
 const RECK=[4,2,10,8,3,0];
+const gsh=new Map();
+function frameShadow(sheet,im,row,col){const k=sheet+row+col;let c=gsh.get(k);if(!c){const C=GuardAnim.CELL;c=document.createElement('canvas');c.width=c.height=C;const x=c.getContext('2d');x.drawImage(im,col*C,row*C,C,C,0,0,C,C);x.globalCompositeOperation='source-in';x.fillStyle='#0a0806';x.fillRect(0,0,C,C);gsh.set(k,c)}return c}
+function drawGuardSheet(u,sz,now){
+ const f=GuardAnim.pick(u,now,posAt),im=Assets.img(f.sheet),C=GuardAnim.CELL,S=sz*1.06,feet=u.y+sz*.45,top=feet-GuardAnim.FEET*S;
+ if(!u.fixed&&!(GL.settings&&GL.settings.shadows==='off')){const sc=frameShadow(f.sheet,im,f.row,f.col);g.save();g.globalAlpha=.34;g.translate(u.x,feet);g.transform(1,0,-.75,-.38,0,0);g.drawImage(sc,-S/2,-S*GuardAnim.FEET,S,S);g.restore();shadow(u.x,feet-2,16)}
+ g.drawImage(im,f.col*C,f.row*C,C,C,u.x-S/2,top,S,S);
+}
 function drawGuard(u,im,sz,now,bob){
  const mv=u.mv||1,aimF=Math.cos(u.aim||0)<0?-1:1,tf=(u.aimT>0)?aimF:mv,lf=mv,walk=!u.fixed,ph=now*8+(u.d||0)*.08;
  const sp=im.width,split=Math.round(sp*.56),lh=sp-split,k=sz/sp,top=-sz/2,cut=split*k;
@@ -689,11 +696,12 @@ function draw(){
  for(const u of S.units)list.push({y:u.fixed?u.site.y+1:u.y,f:()=>{
   const b=UNITS[u.type],im=Assets.img('unit_'+u.type),sz=u.fixed?66:84,bob=Math.sin(now*8+(u.d||0)*.08)*2.2;
   const can=sel&&sel!==u&&sel.type===u.type&&sel.lvl===u.lvl&&u.lvl<MAXLVL;
-  if(!GLON){const ui=Assets.img('unit_'+u.type);if(ui&&!u.fixed)cast(ui,u.x,u.y+sz*.32,sz,sz,u.face||1);if(!u.fixed)shadow(u.x,u.y+sz*.3,16)}
+  const gs=u.type===GuardAnim.TYPE&&GuardAnim.ok();
+  if(!GLON&&!gs){const ui=Assets.img('unit_'+u.type);if(ui&&!u.fixed)cast(ui,u.x,u.y+sz*.32,sz,sz,u.face||1);if(!u.fixed)shadow(u.x,u.y+sz*.3,16)}
   if(can||u===sel){g.strokeStyle=u===sel?'#fff':'#ffe066';g.lineWidth=3;g.beginPath();g.ellipse(u.x,u.y+sz*.3,30,12,0,0,7);g.stroke()}
-  if(GLON){}else if(im)drawGuard(u,im,sz,now,bob);
+  if(GLON){}else if(gs)drawGuardSheet(u,sz,now);else if(im)drawGuard(u,im,sz,now,bob);
   else{g.fillStyle=b.col;g.beginPath();g.arc(u.x,u.y,14,0,7);g.fill()}
-  if(u.flash>0){g.fillStyle=b.col;g.globalAlpha=.8;g.beginPath();g.arc(u.x+Math.cos(u.aim)*30,u.y+Math.sin(u.aim)*20-4,6,0,7);g.fill();g.globalAlpha=1}
+  if(u.flash>0&&!gs){g.fillStyle=b.col;g.globalAlpha=.8;g.beginPath();g.arc(u.x+Math.cos(u.aim)*30,u.y+Math.sin(u.aim)*20-4,6,0,7);g.fill();g.globalAlpha=1}
   g.fillStyle='#f08a24';
   for(let i=0;i<u.lvl;i++){g.beginPath();g.arc(u.x-(u.lvl-1)*5+i*10,u.y+sz*.3+14,3,0,7);g.fill()}
   plate(u.x,u.y-sz*.5+2,b.n.toUpperCase(),'POZ.'+u.lvl+(u.up?' ★'+u.up:''),'#f08a24');

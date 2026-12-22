@@ -103,7 +103,17 @@ window.GL=(()=>{
   function sub(name,idx,fr){const k=name+idx;let t=subCache.get(k);if(!t){const b=T(name);if(!b)return null;t=new PIXI.Texture({source:b.source,frame:new PIXI.Rectangle(fr[0],fr[1],fr[2],fr[3])});subCache.set(k,t)}return t}
   const RECK=[4,2,10,8,3,0];
 
+  function guardSheet(u,now,ctx){
+    const f=GuardAnim.pick(u,now,P.posAt),C=GuardAnim.CELL,b=T(f.sheet),sz=u.fixed?66:84,S=sz*1.06,k=S/C,feet=u.y+sz*.45;
+    const tx=sub(f.sheet,f.row*8+f.col,[f.col*C,f.row*C,C,C]);
+    let o=pool.u.get(u);
+    if(!o){o={c:new PIXI.Container(),s:new PIXI.Sprite(tx),sh:new PIXI.Sprite(tx),sheet:1};o.s.anchor.set(.5,GuardAnim.FEET);ents.addChild(o.s);o.sh.anchor.set(.5,GuardAnim.FEET);o.sh.tint=0;o.sh.alpha=.34;shadowL.addChild(o.sh);pool.u.set(u,o)}
+    o.seen=ctx.fr;o.s.texture=tx;o.sh.texture=tx;
+    o.s.position.set(u.x,feet);o.s.scale.set(k);o.s.zIndex=u.fixed?u.site.y+1:u.y;
+    if(u.fixed)o.sh.visible=false;else{o.sh.visible=true;setM(o.sh,k,0,-.75*k,-.38*k,u.x,feet)}
+  }
   function guard(u,now,ctx){
+    if(u.type===GuardAnim.TYPE&&GuardAnim.ok())return guardSheet(u,now,ctx);
     let o=pool.u.get(u);const t=T('unit_'+u.type);if(!t)return;
     const sz=u.fixed?66:84,sp=t.width,split=Math.round(sp*.56),k=sz/sp,top=-sz/2,cut=split*k;
     if(!o){o={c:new PIXI.Container(),l:new PIXI.Sprite(sub('unit_'+u.type,'L',[0,split-3,sp,sp-split+3])),t:new PIXI.Sprite(sub('unit_'+u.type,'T',[0,0,sp,split+2])),sh:new PIXI.Sprite(t)};
