@@ -127,7 +127,7 @@ window.GL=(()=>{
   const RECK=[4,2,10,8,3,0];
 
   function guardSheet(u,now,ctx){
-    const f=GuardAnim.pick(u,now,P.posAt),C=GuardAnim.CELL,b=T(f.sheet),sz=u.fixed?66:84,S=sz*1.06,k=S/C,feet=u.y+sz*.45;
+    const f=GuardAnim.pick(u,now,P.posAt),C=GuardAnim.CELL,b=T(f.sheet),sz=u.fixed?66:84,S=sz*1.06,k=S/C,feet=u.y+(u.fixed?sz*.45:5);
     const tx=sub(f.sheet,f.row*8+f.col,[f.col*C,f.row*C,C,C]);
     let o=pool.u.get(u);
     if(!o){o={c:new PIXI.Container(),s:new PIXI.Sprite(tx),sh:new PIXI.Sprite(tx),sheet:1};o.s.anchor.set(.5,GuardAnim.FEET);ents.addChild(o.s);o.sh.anchor.set(.5,GuardAnim.FEET);o.sh.tint=0;o.sh.alpha=.34;shadowL.addChild(o.sh);pool.u.set(u,o)}

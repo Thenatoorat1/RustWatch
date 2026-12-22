@@ -701,7 +701,7 @@ const RECK=[4,2,10,8,3,0];
 const gsh=new Map();
 function frameShadow(sheet,im,row,col){const k=sheet+row+col;let c=gsh.get(k);if(!c){const C=GuardAnim.CELL;c=document.createElement('canvas');c.width=c.height=C;const x=c.getContext('2d');x.drawImage(im,col*C,row*C,C,C,0,0,C,C);x.globalCompositeOperation='source-in';x.fillStyle='#0a0806';x.fillRect(0,0,C,C);gsh.set(k,c)}return c}
 function drawGuardSheet(u,sz,now){
- const f=GuardAnim.pick(u,now,posAt),im=Assets.img(f.sheet),C=GuardAnim.CELL,S=sz*1.06,feet=u.y+sz*.45,top=feet-GuardAnim.FEET*S;
+ const f=GuardAnim.pick(u,now,posAt),im=Assets.img(f.sheet),C=GuardAnim.CELL,S=sz*1.06,feet=u.y+(u.fixed?sz*.45:5),top=feet-GuardAnim.FEET*S;
  if(!u.fixed&&!(GL.settings&&GL.settings.shadows==='off')){const sc=frameShadow(f.sheet,im,f.row,f.col);g.save();g.globalAlpha=.34;g.translate(u.x,feet);g.transform(1,0,-.75,-.38,0,0);g.drawImage(sc,-S/2,-S*GuardAnim.FEET,S,S);g.restore();shadow(u.x,feet-2,16)}
  g.drawImage(im,f.col*C,f.row*C,C,C,u.x-S/2,top,S,S);
 }
@@ -841,13 +841,13 @@ function draw(){
   const can=sel&&sel!==u&&sel.type===u.type&&sel.lvl===u.lvl&&u.lvl<MAXLVL;
   const gs=GuardAnim.ok(u.type);
   if(!GLON&&!gs){const ui=Assets.img('unit_'+u.type);if(ui&&!u.fixed)cast(ui,u.x,u.y+sz*.32,sz,sz,u.face||1);if(!u.fixed)shadow(u.x,u.y+sz*.3,16)}
-  if(can||u===sel){g.strokeStyle=u===sel?'#fff':'#ffe066';g.lineWidth=3;g.beginPath();g.ellipse(u.x,u.y+sz*.3,30,12,0,0,7);g.stroke()}
+  if(can||u===sel){g.strokeStyle=u===sel?'#fff':'#ffe066';g.lineWidth=3;g.beginPath();g.ellipse(u.x,u.y+(u.fixed?sz*.3:4),30,12,0,0,7);g.stroke()}
   if(GLON){}else if(gs)drawGuardSheet(u,sz,now);else if(im)drawGuard(u,im,sz,now,bob);
   else{g.fillStyle=b.col;g.beginPath();g.arc(u.x,u.y,14,0,7);g.fill()}
   if(u.flash>0&&!gs){g.fillStyle=b.col;g.globalAlpha=.8;g.beginPath();g.arc(u.x+Math.cos(u.aim)*30,u.y+Math.sin(u.aim)*20-4,6,0,7);g.fill();g.globalAlpha=1}
   g.fillStyle='#f08a24';
-  for(let i=0;i<u.lvl;i++){g.beginPath();g.arc(u.x-(u.lvl-1)*5+i*10,u.y+sz*.3+14,3,0,7);g.fill()}
-  plate(u.x,u.y-sz*.5+2,b.n.toUpperCase(),'POZ.'+u.lvl+(u.up?' ★'+u.up:''),'#f08a24');
+  for(let i=0;i<u.lvl;i++){g.beginPath();g.arc(u.x-(u.lvl-1)*5+i*10,u.y+(u.fixed?sz*.3:4)+14,3,0,7);g.fill()}
+  plate(u.x,u.y-sz*.5+2-(u.fixed?0:30),b.n.toUpperCase(),'POZ.'+u.lvl+(u.up?' ★'+u.up:''),'#f08a24');
  }});
  list.sort((a,b)=>a.y-b.y);for(const it of list)it.f();
  // tabliczka bazy (nad torem)
@@ -932,7 +932,7 @@ function loop(t){
 function placeFloat(){
  const f=$('ufl');if(!f)return;
  if(!(running&&S&&sel&&S.units.includes(sel))||paused||S.state==='cards'||wallMode||towerMode){f.style.display='none';return}
- const r=C.getBoundingClientRect(),sz=sel.fixed?66:84,top=sel.y-sz*.5+2-19*ps()-3; // tuż nad tabliczką jednostki (nie zasłania jej)
+ const r=C.getBoundingClientRect(),sz=sel.fixed?66:84,top=sel.y-sz*.5+2-(sel.fixed?0:30)-19*ps()-3; // tuż nad tabliczką jednostki (nie zasłania jej)
  const px=r.left+cam.ox+sel.x*cam.sc,py=r.top+cam.oy+top*cam.sc;
  f.style.display='flex';f.style.left=Math.max(60,Math.min(innerWidth-60,px))+'px';f.style.top=Math.max(48,py)+'px';
  const uc=UPC[sel.up||0],sv=sellVal(sel);
