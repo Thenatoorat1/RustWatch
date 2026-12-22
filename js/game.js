@@ -45,16 +45,16 @@ const CARDS=[
 
 /* ---------- mapy i pas ---------- */
 const MAPS=[
- {n:'Bunkier',d:'Zwarty tor, 12 strażników',hw:215,hh:125,r:62,base:'base_0',bw:210,by:-14,reach:64,maxu:12},
- {n:'Przyczepa',d:'Długi tor, 14 strażników',hw:300,hh:100,r:100,base:'base_1',bw:250,by:-6,reach:84,maxu:14},
- {n:'Osada',d:'Duża baza, nierówny tor, 18 strażników',hw:380,hh:230,r:0,base:'base_0',bw:0,by:0,reach:96,maxu:18,belt:1,
-  poly:[[-300,-160],[-40,-205],[300,-155],[365,20],[265,175],[40,125],[-150,205],[-345,120]],
-  sites:[[-320,-175],[335,-180],[345,150],[-345,150]],
-  cluster:[['bunker',0,22,170],['tent',-105,38,120],['hut',100,52,92],['genny',-58,88,72],['dish',72,-20,70],['hut2',-122,-30,80],['tower',150,-6,56]]},
- {n:'Wieża ciśnień',d:'Okrągły tor, 10 strażników',hw:165,hh:165,r:165,base:'base_2',bw:150,by:-22,reach:54,maxu:10}
+ {n:'Bunkier',d:'Zwarty tor, 12 strażników',hw:280,hh:185,r:81,base:'base_0',bw:273,by:-18,reach:83,maxu:12},
+ {n:'Przyczepa',d:'Długi tor, 14 strażników',hw:390,hh:160,r:130,base:'base_1',bw:325,by:-8,reach:109,maxu:14},
+ {n:'Osada',d:'Duża baza, nierówny tor, 18 strażników',hw:494,hh:299,r:0,base:'base_0',bw:0,by:0,reach:125,maxu:18,belt:1,
+  poly:[[-390,-208],[-52,-266],[390,-202],[474,26],[344,228],[52,162],[-195,266],[-448,156]],
+  sites:[[-416,-228],[436,-234],[448,195],[-448,195]],
+  cluster:[['bunker',0,29,221],['tent',-136,49,156],['hut',130,68,120],['genny',-75,114,94],['dish',94,-26,91],['hut2',-159,-39,104],['tower',195,-8,73]]},
+ {n:'Wieża ciśnień',d:'Okrągły tor, 10 strażników',hw:214,hh:214,r:214,base:'base_2',bw:195,by:-29,reach:70,maxu:10}
 ];
 /* fy = wysokość (względem środka mapy), na której leży DÓŁ bryły budynku bazy; sprite jest ustawiany wg podstawy z alfa-maski, nie wg środka grafiki */
-MAPS[0].fy=44;MAPS[1].fy=40;MAPS[2].fy=30;MAPS[3].fy=44;
+MAPS[0].fy=57;MAPS[1].fy=52;MAPS[2].fy=39;MAPS[3].fy=57;
 function baseTop(m,bi){const h=m.bw*bi.height/bi.width;return CY+m.fy-Assets.foot(m.base).b*h}
 let M=MAPS[0],pts=[],cum=[0],LEN=1;
 function buildPath(m){
@@ -149,7 +149,7 @@ function buildGfxUI(){
  const close=()=>{$('gfx').classList.add('hide');if($('gfx').dataset.p){$('gfx').dataset.p='';if(paused)togglePause()}};
  $('gear').onclick=()=>openPm();$('gearM').onclick=open;$('pmGfx').onclick=open;$('gfxClose').onclick=close;
 }
-let mapSel=0;const MAXW=8,UPC=[40,70,110];let wallMode=false,towerMode=false,hov=null,lastType=0,BOX={bx:600,by0:400,by1:330};
+let mapSel=0;const MAXW=12,UPC=[40,70,110];let wallMode=false,towerMode=false,hov=null,lastType=0,BOX={bx:600,by0:400,by1:330};
 const wallCost=()=>25+5*S.walls.length;
 const CAT={sedan:[130,.17,2],sedan2:[130,.17,2],pickup:[135,.17,2],pickup2:[130,.17,2],trailer:[190,.17,3],crates:[100,.3,1],crates2:[100,.3,1],sandbag:[120,.15,3],fence:[120,.13,3],tent:[130,.22,2],bunker:[140,.28,1],hut:[100,.3,1],hut2:[100,.3,1],hangar:[150,.2,3],genny:[90,.25,1],tank:[140,.18,2],barrier:[130,.14,3],busstop:[110,.18,2],tarp:[100,.28,1],fence2:[100,.14,2],fire:[60,.3,1],tree:[46,.2,1],tree2:[46,.2,1],dish:[80,.2,1],tower:[64,.25,1],bush:[70,.0,1]};
 const DECOR_POOL=['sedan','sedan2','pickup','pickup2','trailer','crates','crates2','sandbag','sandbag','fence','tent','bunker','hut','hut2','hangar','genny','tank','barrier','busstop','tarp','fence2','fire','tree','tree2','dish','tower'];
@@ -242,7 +242,9 @@ function inPoly(x,y){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){
 function wallOK(x,y){
  if(!S||S.walls.length>=MAXW)return false;
  if(Math.abs(x-CX)>BOX.bx-50||y<CY-BOX.by0+50||y>CY+BOX.by1-50)return false;
- if(inPoly(x,y)||nearestTrack(x,y).dist<58)return false;
+ if(nearestTrack(x,y).dist<52)return false;
+ if(Math.hypot(x-CX,y-(CY+M.fy*.2))<M.reach+36)return false;
+ if(M.cluster)for(const c of M.cluster)if(Math.hypot(x-(CX+c[1]),y-(CY+c[2]-c[3]*.15))<c[3]*.42+30)return false;
  for(const t of S.sites)if(Math.hypot(t.x-x,t.y-y)<66)return false;
  for(const w of S.walls)if(Math.hypot(w.x-x,w.y-y)<56)return false;
  for(const o of S.obs)if(Math.hypot(o.x-x,o.y-y)<o.r+40)return false;
@@ -366,10 +368,10 @@ function update(dt){
    const tx=Math.cos(w.ang),ty=Math.sin(w.ang);
    let t=(e.x-w.x)*tx+(e.y-w.y)*ty;t=Math.max(-w.hl,Math.min(w.hl,t));
    const qx=w.x+tx*t,qy=w.y+ty*t,vx=e.x-qx,vy=e.y-qy,od=Math.hypot(vx,vy)||.01,R=w.th+def.r*.5+8;
-   if(od<R){e.x+=vx/od*(R-od);e.y+=vy/od*(R-od);w.hp-=(e.k===9?22:def.r>12?5:3)*dt}
+   if(od<R){e.x+=vx/od*(R-od);e.y+=vy/od*(R-od);w.hp-=(e.k===9?22:def.r>12?5:3)*dt;if(w.hp<1e8)e.hitW=.6}
   }
-  e.stT=(e.stT||0)+dt;
-  if(e.stT>=1){const mv=Math.hypot(e.x-(e.sx||e.x),e.y-(e.sy||e.y));e.stuck=mv<9?(e.stuck||0)+1:0;e.sx=e.x;e.sy=e.y;e.stT=0;
+  e.stT=(e.stT||0)+dt;e.hitW=Math.max(0,(e.hitW||0)-dt);
+  if(e.stT>=1){const mv=Math.hypot(e.x-(e.sx||e.x),e.y-(e.sy||e.y));e.stuck=mv<9&&!e.hitW?(e.stuck||0)+1:0;e.sx=e.x;e.sy=e.y;e.stT=0;
    if(e.stuck>=5){e.hp=-999;e.reached=true;s.fx.push({x:e.x,y:e.y,r:20,t:.25,col:'#888'})}}
   if(d<M.reach+def.r*.3){s.core.hp-=e.k===9?30:(def.r>12?4:2);e.hp=-999;e.reached=true;s.fx.push({x:CX,y:CY,r:34,t:.2,col:'#ff5d73'})}
  }
@@ -475,7 +477,7 @@ function buildBar(){
   WSN.forEach((nm,k)=>{const b=document.createElement('button');b.className='wb';b.dataset.w=k;
    b.innerHTML='<img src="" alt=""><span class="t"><span>'+nm.toUpperCase()+'</span><span class="c"></span></span>';
    b.onpointerdown=e=>{if(b.disabled||!running||paused)return;if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();const was=wallMode&&wSty===k;wSty=k;drag={i:6,wall:true,sty:k,was,sx:e.clientX,sy:e.clientY,moved:false,ok:false,snap:null};wallUI()};
-   b.onmouseenter=()=>{const t=$('tip'),d=['Worki z piaskiem: tanie, średnia wytrzymałość.','Płot: lekki, szybko pęka.','Betonowa zapora: solidna przeszkoda.'][k];t.innerHTML='<div class="th"><img src="'+b.querySelector('img').src+'" alt=""><b>BARYKADA: '+nm.toUpperCase()+'</b><span>'+(S?wallCost():25)+' ZŁ</span></div><p>'+d+' Zombie muszą ją omijać, ale ją niszczą. Stawiaj poza torem (maks. '+MAXW+'). Kliknij uszkodzoną, by naprawić.</p>';t.classList.remove('hide')};
+   b.onmouseenter=()=>{const t=$('tip'),d=['Worki z piaskiem: tanie, średnia wytrzymałość.','Płot: lekki, szybko pęka.','Betonowa zapora: solidna przeszkoda.'][k];t.innerHTML='<div class="th"><img src="'+b.querySelector('img').src+'" alt=""><b>BARYKADA: '+nm.toUpperCase()+'</b><span>'+(S?wallCost():25)+' ZŁ</span></div><p>'+d+' Zombie muszą ją zniszczyć lub obejść. Stawiaj też w środku pętli, wokół bazy (maks. '+MAXW+'). Kliknij uszkodzoną, by naprawić.</p>';t.classList.remove('hide')};
    b.onmouseleave=()=>$('tip').classList.add('hide');b2.appendChild(b)});
   const tb=document.createElement('button');tb.className='wb';tb.id='bTow';
   tb.innerHTML='<img src="assets/unit_0.png" alt=""><span class="t"><span>WIEŻA</span><span class="c"></span></span>';
@@ -779,7 +781,7 @@ function draw(){
   g.restore();
   const lb={rain:'DESZCZ',dust:'BURZA PYŁOWA',fog:'MGŁA'}[wz.type];g.font='700 14px Rajdhani,system-ui';g.fillStyle='#cfd6dd';g.textAlign='center';g.textBaseline='top';g.globalAlpha=Math.max(0,k);g.fillText('POGODA: '+lb,cam.cw/2,34);g.globalAlpha=1}}
  if(towerMode){g.textAlign='center';g.textBaseline='top';g.font='700 16px Rajdhani,system-ui';g.fillStyle='#7dff7a';g.shadowColor='#000';g.shadowBlur=6;g.fillText('WIEŻA: kliknij podświetlone pole (Esc / PPM - anuluj)',cam.cw/2,10);g.shadowBlur=0}
- if(wallMode){g.textAlign='center';g.textBaseline='top';g.font='700 16px Rajdhani,system-ui';g.fillStyle='#ffd23c';g.shadowColor='#000';g.shadowBlur=6;g.fillText('BARYKADA: kliknij poza torem, aby postawić (Esc / PPM - anuluj)',cam.cw/2,10);g.shadowBlur=0}
+ if(wallMode){g.textAlign='center';g.textBaseline='top';g.font='700 16px Rajdhani,system-ui';g.fillStyle='#ffd23c';g.shadowColor='#000';g.shadowBlur=6;g.fillText('BARYKADA: kliknij (także w środku pętli), aby postawić (Esc / PPM - anuluj)',cam.cw/2,10);g.shadowBlur=0}
  if(paused){g.fillStyle='#000a';g.fillRect(0,0,cam.cw,cam.ch);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='700 44px Rajdhani,system-ui';g.fillText('PAUZA',cam.cw/2,cam.ch/2)}
 }
 
