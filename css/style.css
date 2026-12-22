@@ -178,3 +178,5 @@ body.gl2d #gl{display:none}
 @media (hover:hover){#sBtns button:hover::after{opacity:1}}
 #selp .sinfo{padding-right:54px}
 @media (pointer:coarse){#sBtns button{width:50px}#selp .sinfo{padding-right:58px}}
+#ufl button::after{content:'';position:absolute;inset:-8px -4px}
+#ufl button{position:relative}
