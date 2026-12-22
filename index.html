@@ -7,10 +7,11 @@
 <meta name="claude:search" content="Rustwatch to prototyp gry typu tower defense / survivors o obronie bazy przed zombie i szabrownikami. Kupujesz i scalasz wieżyczki jadące po pętli taśmociągu wokół rdzenia, odpierasz fale wrogów i po każdej fali wybierasz kartę ulepszenia. Ciemny, neonowy styl; podobne do Vampire Survivors i Mergest Kingdom.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=0.24.0">
+<link rel="stylesheet" href="css/style.css?v=0.25.0">
 </head>
 <body>
 <div id="wrap">
+  <div id="ufl" style="display:none"><button id="fUp" aria-label="Ulepsz"><svg viewBox="0 0 24 24"><path d="M12 3 4 12h5v5h6v-5h5z" fill="currentColor"/><path d="M5 21h14" stroke="currentColor" stroke-width="2"/></svg><i id="fUpP"></i></button><button id="fSell" aria-label="Sprzedaj"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" font-family="Rajdhani,sans-serif">$</text></svg><i id="fSellP"></i></button></div>
   <canvas id="c" width="960" height="600"></canvas>
 
   <div id="ui" class="hide">
@@ -24,7 +25,7 @@
       <div class="stats"><span>ZŁOTO<b id="sGold"></b></span><span>STRAŻNICY<b id="sU"></b></span></div>
     </div>
     <div id="wavep" class="panel"><div class="tab" id="wTab"></div><div id="wList"></div></div>
-    <div id="selp" class="panel"><div id="sPort"><img id="sImg" alt=""></div><div class="sinfo"><div id="sName"></div><div id="sSub"></div><div class="stat"><em>OBR.</em><div class="seg or" id="sB1"></div></div><div class="stat"><em>ZAS.</em><div class="seg" id="sB2"></div></div></div><button id="bUp" style="display:none"></button></div>
+    <div id="selp" class="panel"><div id="sPort"><img id="sImg" alt=""></div><div class="sinfo"><div id="sName"></div><div id="sSub"></div><div class="stat"><em>OBR.</em><div class="seg or" id="sB1"></div></div><div class="stat"><em>ZAS.</em><div class="seg" id="sB2"></div></div></div><button id="bUp" style="display:none"></button><button id="bSell" style="display:none"></button></div>
     <div id="tip" class="panel hide"></div>
     <div id="bar" class="panel"></div>
     <div id="bar2" class="panel"></div>
@@ -117,12 +118,12 @@
 
 
 
-<script src="js/version.js?v=0.24.0"></script>
-<script src="js/assets.js?v=0.24.0"></script>
-<script src="js/audio.js?v=0.24.0"></script>
-<script src="js/scores.js?v=0.24.0"></script>
-<script src="js/vendor/pixi.min.js?v=0.24.0"></script>
-<script src="js/gl.js?v=0.24.0"></script>
-<script src="js/game.js?v=0.24.0"></script>
+<script src="js/version.js?v=0.25.0"></script>
+<script src="js/assets.js?v=0.25.0"></script>
+<script src="js/audio.js?v=0.25.0"></script>
+<script src="js/scores.js?v=0.25.0"></script>
+<script src="js/vendor/pixi.min.js?v=0.25.0"></script>
+<script src="js/gl.js?v=0.25.0"></script>
+<script src="js/game.js?v=0.25.0"></script>
 </body>
 </html>
