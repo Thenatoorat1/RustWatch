@@ -41,7 +41,9 @@ window.Assets=(()=>{
   const names=['bg','core','belt','base_0','base_1','base_2'];
   for(let i=0;i<6;i++)names.push('unit_'+i);   // Strzelec, Karabin, Snajper, Moździerz, Mróz, Piła
   for(let i=0;i<10;i++)names.push('enemy_'+i); // Pełzak ... Boss
-  for(const n of ['sedan','sedan2','pickup','pickup2','trailer','crates','crates2','sandbag','fence','tent','bunker','hut','hut2','hangar','genny','tank','barrier','busstop','tarp','fence2','fire','tree','tree2','dish','tower','bush','tree3','tree_pine','tree_pine2','tree_dead','bush2','bush_dead'])names.push('o_'+n);
+  for(const n of ['sedan','sedan2','pickup','pickup2','trailer','crates','crates2','sandbag','fence','tent','bunker','hut','hut2','hangar','genny','tank','barrier','busstop','tarp','fence2','fire','tree','tree2','dish','tower','bush'])names.push('o_'+n);
+  // Roślinność lasu (webp, wycięta z magenty): tree_{oak,leaf,spruce,pine,dead,split}1-5, bush_{green,pink,thorn,dry}1-5
+  for(const c of ['tree_oak','tree_leaf','tree_spruce','tree_pine','tree_dead','tree_split','bush_green','bush_pink','bush_thorn','bush_dry'])for(let i=1;i<=5;i++)names.push('o_'+c+i);
   for(const v of ['ul','ur','lr','ll'])names.push('o_watch_'+v);
   names.push('path_a','path_b','w_bagA','w_bagB','w_horiz','w_jersey','w_vert','w_fenceA','w_sand_h','w_sand_v','w_fence_h','w_fence_v','w_jersey_h','w_jersey_v','o_watch');
   names.push('crawl_walk','crawl_attack','guard_walk','guard_shoot','sniper_walk','sniper_shoot','shooter_walk','shooter_shoot','mortar_walk','mortar_shoot','cryo_walk','cryo_shoot','saw_walk','saw_shoot'); // arkusze animacji strażników (Karabin, Snajper): 8x8 klatek po 192 px (wiersze: S,SW,W,NW,N,NE,E,SE); *_shoot = chodzenie ze strzelaniem
@@ -51,7 +53,7 @@ window.Assets=(()=>{
       const im=new Image();
       im.onload=()=>{imgs[n]=im;res()};
       im.onerror=()=>res();           // brak pliku to nie błąd
-      im.src=(n.startsWith('w_')?'assets/wall/'+n.slice(2)+'.png':n.startsWith('o_')?'assets/obj/'+n.slice(2)+'.png':'assets/'+n+((n==='bg'||n.startsWith('path_'))?'.jpg':'.png'))+'?v='+(window.VERSION||'');
+      im.src=(n.startsWith('w_')?'assets/wall/'+n.slice(2)+'.png':n.startsWith('o_')?'assets/obj/'+n.slice(2)+(/^o_(tree|bush)_[a-z]+\d$/.test(n)?'.webp':'.png'):'assets/'+n+((n==='bg'||n.startsWith('path_'))?'.jpg':'.png'))+'?v='+(window.VERSION||'');
     })));
   }
   // Podstawa (kontakt z ziemią) wyliczona z alfa-maski: b = dolna krawędź bryły (ułamek wysokości, bez luźnych chwastów/gruzu),
@@ -67,8 +69,9 @@ window.Assets=(()=>{
     const wd=new Array(H).fill(0),x0=new Array(H).fill(W),x1=new Array(H).fill(-1);let mx=1;
     for(let j=0;j<H;j++){for(let i=0;i<W;i++)if(a[(j*W+i)*4+3]>110){wd[j]++;if(i<x0[j])x0[j]=i;if(i>x1[j])x1[j]=i}if(wd[j]>mx)mx=wd[j]}
     // dolna krawędź bryły: najniższy wiersz o szerokości >= 45% najszerszego (pomija cienkie źdźbła i odłamki)
-    let bot=H-1;while(bot>0&&wd[bot]<mx*.45)bot--;
-    let lo=W,hi=-1;for(let j=Math.max(0,bot-Math.round(H*.07));j<=bot;j++){if(x1[j]>=0){if(x0[j]<lo)lo=x0[j];if(x1[j]>hi)hi=x1[j]}}
+    const veg=/^o_(tree|bush)_[a-z]+\d$/.test(n);
+    let bot=H-1;if(veg){while(bot>0&&wd[bot]<2)bot--}else while(bot>0&&wd[bot]<mx*.45)bot--;
+    let lo=W,hi=-1;for(let j=Math.max(0,bot-Math.round(H*(veg?.05:.07)));j<=bot;j++){if(x1[j]>=0){if(x0[j]<lo)lo=x0[j];if(x1[j]>hi)hi=x1[j]}}
     if(hi<0){lo=0;hi=W-1}
     return footC[n]={b:(bot+1)/H,cx:(lo+hi+1)/2/W,w:Math.max(.2,(hi-lo+1)/W)};
   }
