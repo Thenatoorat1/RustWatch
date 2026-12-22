@@ -723,7 +723,7 @@ function draw(){
  for(const u of S.units)list.push({y:u.fixed?u.site.y+1:u.y,f:()=>{
   const b=UNITS[u.type],im=Assets.img('unit_'+u.type),sz=u.fixed?66:84,bob=Math.sin(now*8+(u.d||0)*.08)*2.2;
   const can=sel&&sel!==u&&sel.type===u.type&&sel.lvl===u.lvl&&u.lvl<MAXLVL;
-  const gs=u.type===GuardAnim.TYPE&&GuardAnim.ok();
+  const gs=GuardAnim.ok(u.type);
   if(!GLON&&!gs){const ui=Assets.img('unit_'+u.type);if(ui&&!u.fixed)cast(ui,u.x,u.y+sz*.32,sz,sz,u.face||1);if(!u.fixed)shadow(u.x,u.y+sz*.3,16)}
   if(can||u===sel){g.strokeStyle=u===sel?'#fff':'#ffe066';g.lineWidth=3;g.beginPath();g.ellipse(u.x,u.y+sz*.3,30,12,0,0,7);g.stroke()}
   if(GLON){}else if(gs)drawGuardSheet(u,sz,now);else if(im)drawGuard(u,im,sz,now,bob);
