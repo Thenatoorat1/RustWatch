@@ -19,6 +19,16 @@ window.GuardAnim={
     return {sheet,row:GuardAnim.row(ang),col:((col%8)+8)%8};
   }
 };
+/* Animacja pełzaka 'Rój' (ENEMIES[4]): arkusze assets/crawl_walk.png (czołganie) i crawl_attack.png (atak), 8x8 klatek po 192 px, wiersze S,SW,W,NW,N,NE,E,SE.
+   Stała linia ciała przy ziemi: w każdym wierszu dół bryły stoi na y=180 (FEET), więc kotwica = FEET. SH = szerokość cienia (ułamek rozmiaru) zależnie od wiersza. */
+window.CrawlAnim={CELL:192,FEET:180/192,K:1.05,STRIDE:34,SH:[.42,.56,.72,.56,.42,.56,.72,.56],
+  ok:()=>!!(Assets.img('crawl_walk')&&Assets.img('crawl_attack')),
+  pick(e,now,CX,CY,att){
+    const ang=att?Math.atan2(CY-e.y,CX-e.x):Math.atan2(e.uy===undefined?CY-e.y:e.uy,e.ux===undefined?CX-e.x:e.ux);
+    const col=att?Math.floor(now*9+(e.x*.13))%8:Math.floor((e.tr||0)/CrawlAnim.STRIDE*8)%8;
+    return {sheet:att?'crawl_attack':'crawl_walk',row:GuardAnim.row(ang),col:((col%8)+8)%8};
+  }
+};
 /* Wieża (assets/obj/watch.png, 420x596): szerokość na ekranie W, kotwica = środek czterech stóp (gx,gy jako ułamki), GY0 = przesunięcie kotwicy względem pola, DECK = wysokość platformy nad ziemią. Na wieży zawsze stoi Snajper (typ 2). */
 window.Tower={W:110,gx:240/480,gy:455/600,GY0:6,TYPE:2,EXTRA:5,FP:.9};
 /* 4 widoki wieży (assets/obj/watch_<ul|ur|lr|ll>.png, 480x600, kotwica = środek czterech stóp, stopy na jednej linii, ta sama skala). Reguła: drabina zwrócona ku środkowi mapy, więc wieża w lewym-górnym rogu pokazuje widok "ul" (drabina po prawej-przodzie) itd. cx,cy = środek platformy w pikselach obrazu (tam staje strażnik). */
@@ -34,7 +44,7 @@ window.Assets=(()=>{
   for(const n of ['sedan','sedan2','pickup','pickup2','trailer','crates','crates2','sandbag','fence','tent','bunker','hut','hut2','hangar','genny','tank','barrier','busstop','tarp','fence2','fire','tree','tree2','dish','tower','bush'])names.push('o_'+n);
   for(const v of ['ul','ur','lr','ll'])names.push('o_watch_'+v);
   names.push('path_a','path_b','w_bagA','w_bagB','w_horiz','w_jersey','w_vert','w_fenceA','w_sand_h','w_sand_v','w_fence_h','w_fence_v','w_jersey_h','w_jersey_v','o_watch');
-  names.push('guard_walk','guard_shoot','sniper_walk','sniper_shoot','shooter_walk','shooter_shoot','mortar_walk','mortar_shoot','cryo_walk','cryo_shoot','saw_walk','saw_shoot'); // arkusze animacji strażników (Karabin, Snajper): 8x8 klatek po 192 px (wiersze: S,SW,W,NW,N,NE,E,SE); *_shoot = chodzenie ze strzelaniem
+  names.push('crawl_walk','crawl_attack','guard_walk','guard_shoot','sniper_walk','sniper_shoot','shooter_walk','shooter_shoot','mortar_walk','mortar_shoot','cryo_walk','cryo_shoot','saw_walk','saw_shoot'); // arkusze animacji strażników (Karabin, Snajper): 8x8 klatek po 192 px (wiersze: S,SW,W,NW,N,NE,E,SE); *_shoot = chodzenie ze strzelaniem
   const imgs={};
   function load(){
     return Promise.all(names.map(n=>new Promise(res=>{
