@@ -2,7 +2,7 @@
 :root{--or:#f08a24;--or2:#ffb056;--ink:#e6dfd2;--mut:#9a948a;--pan1:#1d2024;--pan2:#0f1113;--line:#6a7078}
 html,body{height:100%;background:#08090b;color:var(--ink);font-family:Rajdhani,"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:600}
 body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#wrap{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;background:#10151f url(../assets/bg.jpg) center/cover;overflow:hidden}
+#wrap{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;background:#1a1613;overflow:hidden}
 canvas{width:100%;height:100%;display:block;touch-action:manipulation}
 .hide{display:none!important}
 #hint{font-size:.8rem;color:var(--mut);text-align:center;letter-spacing:.04em}

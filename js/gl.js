@@ -55,9 +55,16 @@ window.GL=(()=>{
   function clearAll(){
     for(const c of [world,screen])c.removeChildren().forEach(o=>o.destroy&&o.destroy());
     for(const k in pool)pool[k].clear();
-    decorSp=[];baseSp=[];glows=[];arrowSp=[];
+    decorSp=[];baseSp=[];glows=[];arrowSp=[];outerSp=null;
   }
 
+  // statyczna warstwa lasu poza mapą (jedna tekstura z canvasu), tuż nad tłem
+  let outerO=null,outerSp=null;
+  function putOuter(){
+    if(!world)return;if(outerSp){outerSp.destroy(true);outerSp=null}
+    const t=PIXI.Texture.from(outerO.cv);outerSp=new PIXI.Sprite(t);outerSp.position.set(outerO.x0,outerO.y0);outerSp.width=outerO.w;outerSp.height=outerO.h;world.addChildAt(outerSp,Math.min(1,world.children.length));
+  }
+  L.setOuter=function(o){outerO=o;if(L.ready&&P)putOuter()};
   // budowa statycznych elementów mapy
   L.baseDead=function(i){const b=baseSp[i];if(!b)return;b.sp.tint=0x555555;b.sp.alpha=.6;if(b.sh)b.sh.visible=false};
   L.build=function(o){
@@ -65,7 +72,7 @@ window.GL=(()=>{
     const {M,S,CX,CY,pts,LEN,posAt,pathCv,pathBox}=o;
     // tło (cover na obszar świata)
     const bg=T('bg');
-    const WW=2400,WH=1700;
+    const WW=9000,WH=7000;
     if(bg){const im=Assets.img('bg'),iw=im.width,ih=im.height,mc=document.createElement('canvas');mc.width=iw*2;mc.height=ih*2;const mx=mc.getContext('2d');
       mx.drawImage(im,0,0);mx.save();mx.translate(iw*2,0);mx.scale(-1,1);mx.drawImage(im,0,0);mx.restore();
       mx.save();mx.translate(0,ih*2);mx.scale(1,-1);mx.drawImage(im,0,0);mx.restore();mx.save();mx.translate(iw*2,ih*2);mx.scale(-1,-1);mx.drawImage(im,0,0);mx.restore();
@@ -80,6 +87,7 @@ window.GL=(()=>{
     const na=Math.floor(LEN/48);for(let i=0;i<na;i++){const s=new PIXI.Sprite(TX.arrow);s.anchor.set(.5);s.alpha=.45;s.scale.set(.85);arrows.addChild(s);arrowSp.push(s)}
     blur=new PIXI.BlurFilter({strength:2.5,quality:1,resolution:.5});
     world.addChild(bgS,pathS,trackG,arrows,shadowL,ents,lightL);
+    if(outerO)putOuter();
     // statyczne: dekoracje
     for(const d of S.decor){
       const t=T('o_'+d.nm);if(!t)continue;

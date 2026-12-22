@@ -217,7 +217,44 @@ function makeDecor(){
   out.push({nm,x,y,w,h,flip});cnt++;if(cr>0)obs.push({x,y:y-h*.05,r:cr,th:cr,hl:0,ang:0,hp:Infinity,max:1})
  }
  S.decor=out;S.obs=obs;fieldDirty=true;
+ OUTER=null;bakeOuter();
 }
+
+/* Las poza mapą: statyczna warstwa wypiekana raz do canvasu (jedna tekstura zamiast tysięcy sprite'ów), sięga poza widok przy najmniejszym zoomie.
+   Drzewa z deterministycznej siatki (hash komórki), więc zmiana rozmiaru okna dokłada tylko nowe komórki; przy brzegu mapy zagęszczenie narasta płynnie (bez prostej linii). */
+let OUTER=null,outerT=0;
+function bakeOuter(){
+ if(!S||!BOX||!baseCam||!M)return;
+ const sc=baseCam.sc*.7,cy=CY+(BOX.by1-BOX.by0)/2;
+ const hw=Math.min(3600,Math.max(cam.cw/sc/2+260,BOX.bx+300)),hh=Math.min(3200,Math.max(cam.ch/sc/2+260,Math.max(BOX.by0,BOX.by1)+300));
+ const x0=Math.floor(CX-hw),x1=Math.ceil(CX+hw),y0=Math.floor(Math.min(cy-hh,CY-BOX.by0-300)),y1=Math.ceil(Math.max(cy+hh,CY+BOX.by1+300));
+ const sig=[mapSel,BOX.bx,BOX.by0,BOX.by1,x0,x1,y0,y1].join();
+ if(OUTER&&OUTER.sig===sig)return;
+ if(!pickForest(()=>.5))return;
+ const W=x1-x0,H=y1-y0,res=Math.min(1,Math.sqrt(5e6/(W*H)),4096/Math.max(W,H));
+ const cv=document.createElement('canvas');cv.width=Math.ceil(W*res);cv.height=Math.ceil(H*res);const c=cv.getContext('2d');c.scale(res,res);c.translate(-x0,-y0);
+ const CS=54,items=[];
+ for(let j=Math.floor(y0/CS)-3;j<=Math.ceil((y1+60)/CS);j++)for(let i=Math.floor(x0/CS)-3;i<=Math.ceil(x1/CS);i++){
+  let sd=(((i*73856093)^(j*19349663)^((mapSel+1)*83492791))>>>0)%2147483646+1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;r();r();
+  const x=(i+r())*CS,y=(j+r())*CS,d=Math.min(BOX.bx-Math.abs(x-CX),y-(CY-BOX.by0),CY+BOX.by1-y);
+  if(d>-6)continue;
+  if(r()>Math.min(1,(-6-d)/70+.35))continue;
+  let pv=pickForest(r);if(pv[0].startsWith('bush')&&r()<.6)pv=pickForest(r);
+  const nm=pv[0],im=Assets.img('o_'+nm);if(!im)continue;
+  const h=Math.round(pv[1]*(.8+r()*.55)),w=Math.round(h*im.width/im.height);
+  items.push({nm,im,x,y,w,h,flip:r()<.5?-1:1});
+ }
+ items.sort((a,b)=>a.y-b.y);
+ for(const t of items){
+  const f=Assets.foot('o_'+t.nm),fy=t.y-(1-f.b)*t.h,fw=f.w*t.w,gx=t.x+(f.cx-.5)*t.w*t.flip;
+  c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(gx,fy-fw*.05,fw*.58,fw*.19,0,0,7);c.fill();
+  c.save();c.translate(t.x,t.y);c.scale(t.flip,1);c.drawImage(t.im,-t.w/2,-t.h,t.w,t.h);c.restore();
+ }
+ c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle='rgba(12,9,6,.2)';c.fillRect(0,0,cv.width,cv.height);c.globalCompositeOperation='source-over';
+ OUTER={cv,x0,y0,w:W,h:H,sig,n:items.length};
+ if(GL.ready&&GL.setOuter)GL.setOuter(OUTER);
+ }
+function scheduleOuter(){clearTimeout(outerT);outerT=setTimeout(bakeOuter,120)}
 function dirtTile(){
  const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
  x.fillStyle='#7b684b';x.fillRect(0,0,n,n);let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -622,9 +659,15 @@ function layout(){
  baseCam={sc,ox:cw/2-CX*sc,oy:top+ah/2-(CY+(by1-by0)/2)*sc};
  cam={dpr,cw,ch,sc:0,ox:0,oy:0};applyZoom();
  if(GL.ready)GL.resize(cw,ch,dpr);
+ if(S)scheduleOuter();
 }
 let baseCam={sc:1,ox:0,oy:0},zf=1,ztx=0,zty=0;
-function applyZoom(){cam.sc=baseCam.sc*zf;cam.ox=baseCam.ox*zf+ztx;cam.oy=baseCam.oy*zf+zty}
+function applyZoom(){cam.sc=baseCam.sc*zf;cam.ox=baseCam.ox*zf+ztx;cam.oy=baseCam.oy*zf+zty;
+ if(BOX){ // kamera zostaje przy mapie: widok nie wychodzi poza obszar gry + niewielki margines (przy oddaleniu centruje się)
+  const vw=cam.cw/cam.sc,vh=cam.ch/cam.sc,m=150;let vx=-cam.ox/cam.sc,vy=-cam.oy/cam.sc;
+  const bx0=CX-BOX.bx-m,bx1=CX+BOX.bx+m,by0=CY-BOX.by0-m,by1=CY+BOX.by1+m;
+  const nx=(bx1-bx0)>vw?Math.max(bx0,Math.min(bx1-vw,vx)):(bx0+bx1-vw)/2,ny=(by1-by0)>vh?Math.max(by0,Math.min(by1-vh,vy)):(by0+by1-vh)/2;
+  if(Math.abs(nx-vx)>.01||Math.abs(ny-vy)>.01){ztx-=(nx-vx)*cam.sc;zty-=(ny-vy)*cam.sc;cam.ox=baseCam.ox*zf+ztx;cam.oy=baseCam.oy*zf+zty}}}
 function zoomAt(mx,my,nf){
  nf=Math.max(.7,Math.min(2.6,nf));
  const wx=(mx-cam.ox)/cam.sc,wy=(my-cam.oy)/cam.sc;
@@ -701,13 +744,18 @@ function plate(cx,y,title,sub,acc,frac,minW){
  if(frac!=null){g.fillStyle='#000';g.fillRect(x+8,y0-9,tw-16,4);g.fillStyle=acc;g.fillRect(x+8,y0-9,(tw-16)*Math.max(0,Math.min(1,frac)),4)}
  g.restore();
 }
+let bgPat=null;
 function draw(){
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,C.width,C.height);
  g.setTransform(cam.dpr*cam.sc,0,0,cam.dpr*cam.sc,cam.dpr*cam.ox,cam.dpr*cam.oy);
  const vx0=-cam.ox/cam.sc,vy0=-cam.oy/cam.sc,vw=cam.cw/cam.sc,vh=cam.ch/cam.sc;
  const bg=Assets.img('bg');
- if(GLON){}else if(bg){const ir=bg.width/bg.height;let dw,dh;if(vw/vh>ir){dw=vw;dh=vw/ir}else{dh=vh;dw=vh*ir}
-  g.drawImage(bg,vx0+(vw-dw)/2,vy0+(vh-dh)/2,dw,dh);g.fillStyle='rgba(8,10,16,.28)';g.fillRect(vx0,vy0,vw,vh)}
+ if(GLON){}else if(bg){
+  if(!bgPat){const iw=bg.width,ih=bg.height,mc=document.createElement('canvas');mc.width=iw*2;mc.height=ih*2;const mx=mc.getContext('2d');
+   mx.drawImage(bg,0,0);mx.save();mx.translate(iw*2,0);mx.scale(-1,1);mx.drawImage(bg,0,0);mx.restore();
+   mx.save();mx.translate(0,ih*2);mx.scale(1,-1);mx.drawImage(bg,0,0);mx.restore();mx.save();mx.translate(iw*2,ih*2);mx.scale(-1,-1);mx.drawImage(bg,0,0);mx.restore();bgPat=g.createPattern(mc,'repeat')}
+  g.fillStyle=bgPat;g.fillRect(vx0,vy0,vw,vh);g.fillStyle='rgba(20,18,16,.27)';g.fillRect(vx0,vy0,vw,vh);
+  if(OUTER)g.drawImage(OUTER.cv,OUTER.x0,OUTER.y0,OUTER.w,OUTER.h)}
  else{g.fillStyle='#10151f';g.fillRect(vx0,vy0,vw,vh)}
  if(!S)return;
  const now=performance.now()/1000;
