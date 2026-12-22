@@ -53,6 +53,9 @@ const MAPS=[
   cluster:[['bunker',0,22,170],['tent',-105,38,120],['hut',100,52,92],['genny',-58,88,72],['dish',72,-20,70],['hut2',-122,-30,80],['tower',150,-6,56]]},
  {n:'Wieża ciśnień',d:'Okrągły tor, 10 strażników',hw:165,hh:165,r:165,base:'base_2',bw:150,by:-22,reach:54,maxu:10}
 ];
+/* fy = wysokość (względem środka mapy), na której leży DÓŁ bryły budynku bazy; sprite jest ustawiany wg podstawy z alfa-maski, nie wg środka grafiki */
+MAPS[0].fy=44;MAPS[1].fy=40;MAPS[2].fy=30;MAPS[3].fy=44;
+function baseTop(m,bi){const h=m.bw*bi.height/bi.width;return CY+m.fy-Assets.foot(m.base).b*h}
 let M=MAPS[0],pts=[],cum=[0],LEN=1;
 function buildPath(m){
  pts=[];cum=[0];
@@ -617,6 +620,16 @@ function drawGuard(u,im,sz,now,bob){
  g.drawImage(im,0,0,sp,split+2,-sz/2,0,sz,(split+2)*k);g.restore();
  g.restore();
 }
+/* Podstawa obiektu = dolna krawędź bryły z alfa-maski (Assets.foot), nie dolny róg grafiki z chwastami.
+   Zwraca y podstawy (do sortowania głębi) i rysuje cień: elipsa kontaktowa pod bryłą + krótki rzut w bok. */
+function baseY(nm,y,w,h){const im=Assets.img(nm);if(!im)return y;h=h||w*im.height/im.width;return y-(1-Assets.foot(nm).b)*h}
+function objShadow(nm,x,y,w,h,flip){
+ const im=Assets.img(nm);if(!im)return y;const f=Assets.foot(nm),by=y-(1-f.b)*h;
+ if(GL.settings&&GL.settings.shadows==='off')return by;
+ const gx=x+(f.cx-.5)*w*(flip<0?-1:1),fw=f.w*w;
+ g.save();g.globalAlpha=.38;g.translate(x,by);g.transform(1,0,-.5,-.07,0,0);if(flip<0)g.scale(-1,1);g.drawImage(shImg(im),-w/2,-h*f.b,w,h);g.restore();
+ g.fillStyle='rgba(0,0,0,.46)';g.beginPath();g.ellipse(gx,by-fw*.05,fw*.5,fw*.15,0,0,7);g.fill();
+ return by}
 function shadow(x,y,w){g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x,y,w,w*.32,0,0,7);g.fill()}
 function ps(){return Math.min(2.4,Math.max(1,.8/cam.sc))}
 function plate(cx,y,title,sub,acc,frac,minW){
@@ -670,9 +683,9 @@ function draw(){
  // elementy sortowane po y
  const list=[];
  const bi=Assets.img(M.base);
- if(!GLON)list.push({y:CY+30,f:()=>{
+ if(!GLON)list.push({y:CY+M.fy,f:()=>{
   if(M.cluster){}
-  else if(bi){const w=M.bw,h=w*bi.height/bi.width;shadow(CX,CY+h*.38+M.by,w*.42);g.drawImage(bi,CX-w/2,CY-h/2+M.by,w,h)}
+  else if(bi){const w=M.bw,h=w*bi.height/bi.width,top=baseTop(M,bi);objShadow(M.base,CX,top+h,w,h);g.drawImage(bi,CX-w/2,top,w,h)}
   else{g.fillStyle='#1c2a3f';g.beginPath();g.arc(CX,CY,34,0,7);g.fill()}
  }});
  for(const e of S.enemies)list.push({y:e.y,f:()=>{
@@ -685,7 +698,7 @@ function draw(){
   if(e.slowT>0){g.strokeStyle='#6fe3ff';g.lineWidth=2;g.beginPath();g.ellipse(e.x,e.y+sz*.3,sz*.25,sz*.08,0,0,7);g.stroke()}
   if(e.hp<e.max||e.k===9)plate(e.x,e.y-sz*.5+2,d.n.toUpperCase(),d.arm?'◈'+d.arm:'',e.k<5?'#c0603a':'#d0443c',e.hp/e.max);
  }});
- if(M.cluster&&!GLON)for(const c of M.cluster)list.push({y:CY+c[2],f:()=>{const im=Assets.img('o_'+c[0]);if(!im)return;const w=c[3],h=w*im.height/im.width,x=CX+c[1],y=CY+c[2];cast(im,x,y,w,h);shadow(x,y-3,w*.36);g.drawImage(im,x-w/2,y-h,w,h)}});
+ if(M.cluster&&!GLON)for(const c of M.cluster)list.push({y:baseY('o_'+c[0],CY+c[2],c[3]),f:()=>{const im=Assets.img('o_'+c[0]);if(!im)return;const w=c[3],h=w*im.height/im.width,x=CX+c[1],y=CY+c[2];objShadow('o_'+c[0],x,y,w,h);g.drawImage(im,x-w/2,y-h,w,h)}});
  if(!GLON)for(const q of S.dying)list.push({y:q.y,f:()=>{
   const d=ENEMIES[q.k],im=Assets.img('enemy_'+q.k),sz=d.sz||d.r*5.4,e1=Math.min(1,q.t/.35),ez=1-Math.pow(1-e1,3);
   g.save();g.globalAlpha=Math.max(0,1-Math.max(0,q.t-.45)/.35);
@@ -693,20 +706,20 @@ function draw(){
   if(im){g.translate(q.x,q.y+sz*.3);g.rotate(q.face*ez*Math.PI/2*.92);if(q.face<0)g.scale(-1,1);g.drawImage(im,-sz/2,-sz*.8,sz,sz)}
   g.restore()
  }});
- if(!GLON)for(const d of S.decor)list.push({y:d.y,f:()=>{
-  const im=Assets.img('o_'+d.nm);if(im)cast(im,d.x,d.y-2,d.w,d.h);if(d.nm!=='bush'&&d.nm!=='tree'&&d.nm!=='tree2')shadow(d.x,d.y-4,d.w*.36);
+ if(!GLON)for(const d of S.decor)list.push({y:baseY('o_'+d.nm,d.y,d.w,d.h),f:()=>{
+  const im=Assets.img('o_'+d.nm);if(im)objShadow('o_'+d.nm,d.x,d.y,d.w,d.h);
   if(im)g.drawImage(im,d.x-d.w/2,d.y-d.h,d.w,d.h);else{g.fillStyle='#5a4a3a';g.fillRect(d.x-d.w/2,d.y-d.h,d.w,d.h)}
  }});
  for(const w of S.walls)list.push({y:w.y,f:()=>{
   const fr=w.hp/w.max,ws=wallSprite(w),nm=ws.nm,flip=ws.flip;
   const wi=Assets.img(nm),ww=ws.ww;
   if(GLON){}else if(wi){const wh=ww*wi.height/wi.width;
-   g.save();g.globalAlpha=.34;g.translate(w.x,w.y+12);g.transform(1,0,-.42,-.22,0,0);if(flip<0)g.scale(-1,1);g.drawImage(shImg(wi),-ww/2,-wh,ww,wh);g.restore();
+   objShadow(nm,w.x,w.y+14,ww,wh,flip);
    g.save();g.translate(w.x,w.y+14);if(flip<0)g.scale(-1,1);if(fr<.5)g.globalAlpha=.78;g.drawImage(wi,-ww/2,-wh,ww,wh);g.restore()}
   else{g.save();g.translate(w.x,w.y);g.rotate(w.ang);g.fillStyle='#8a6a43';g.fillRect(-w.hl,-9,w.hl*2,18);g.restore()}
   if(fr<1)plate(w.x,w.y-32,'BARYKADA','NAPRAW '+Math.ceil((w.max-w.hp)*.3)+' ZŁ',fr>.4?'#f08a24':'#e0534a',fr)
  }});
- if(!GLON)for(const t of S.sites)if(t.u)list.push({y:t.y,f:()=>{const wi=Assets.img('o_watch');if(wi){const ww=78,wh=ww*wi.height/wi.width;cast(wi,t.x,t.y+16,ww,wh);g.drawImage(wi,t.x-ww/2,t.y+16-wh,ww,wh)}else{g.fillStyle='#7d6240';g.fillRect(t.x-30,t.y-14,60,16)}}});
+ if(!GLON)for(const t of S.sites)if(t.u)list.push({y:t.y,f:()=>{const wi=Assets.img('o_watch');if(wi){const ww=78,wh=ww*wi.height/wi.width;objShadow('o_watch',t.x,t.y+16,ww,wh);g.drawImage(wi,t.x-ww/2,t.y+16-wh,ww,wh)}else{g.fillStyle='#7d6240';g.fillRect(t.x-30,t.y-14,60,16)}}});
  for(const u of S.units)list.push({y:u.fixed?u.site.y+1:u.y,f:()=>{
   const b=UNITS[u.type],im=Assets.img('unit_'+u.type),sz=u.fixed?66:84,bob=Math.sin(now*8+(u.d||0)*.08)*2.2;
   const can=sel&&sel!==u&&sel.type===u.type&&sel.lvl===u.lvl&&u.lvl<MAXLVL;
