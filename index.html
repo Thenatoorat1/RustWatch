@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Rustwatch to prototyp gry typu tower defense / survivors o obronie bazy przed zombie i szabrownikami. Kupujesz i scalasz wieżyczki jadące po pętli taśmociągu wokół rdzenia, odpierasz fale wrogów i po każdej fali wybierasz kartę ulepszenia. Ciemny, neonowy styl; podobne do Vampire Survivors i Mergest Kingdom.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=0.34.1">
+<link rel="stylesheet" href="css/style.css?v=0.35.0">
 </head>
 <body>
 <div id="wrap">
@@ -24,15 +24,42 @@
       <div class="ob opt"><span id="c3" class="cb"></span><span id="t3"></span></div>
       <div class="stats"><span>ZŁOTO<b id="sGold"></b></span><span>STRAŻNICY<b id="sU"></b></span></div>
     </div>
-    <div id="wavep" class="panel"><div class="tab" id="wTab"></div><div id="wList"></div></div>
-    <div id="selp" class="panel"><div id="sPort"><img id="sImg" alt=""></div><div class="sinfo"><div id="sName"></div><div id="sSub"></div><div class="stat"><em>OBR.</em><div class="seg or" id="sB1"></div></div><div class="stat"><em>ZAS.</em><div class="seg" id="sB2"></div></div></div><div id="sBtns" style="display:none"><button id="bUp" aria-label="Ulepsz"><svg viewBox="0 0 24 24"><path d="M12 3 4 12h5v5h6v-5h5z" fill="currentColor"/><path d="M5 21h14" stroke="currentColor" stroke-width="2"/></svg><i id="bUpP"></i></button><button id="bSell" aria-label="Sprzedaj"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" font-family="Rajdhani,sans-serif">$</text></svg><i id="bSellP"></i></button></div></div>
+    <div id="wavep" class="panel"><div id="hb"><img id="hImg" alt=""><div class="hbb"><div class="seg r" id="hB1"></div><div class="seg" id="hB2"></div></div></div><div id="wmain"><div class="tab" id="wTab"></div><div id="wList"></div></div></div>
+    <div id="selp" class="panel idle"><div id="grip" title="Przeciągnij"></div><div id="sPort"><img id="sImg" alt=""></div><div class="sinfo"><div id="sName"></div><div id="sSub"></div><div class="stat"><em>OBR.</em><div class="seg or" id="sB1"></div></div><div class="stat"><em>ZAS.</em><div class="seg" id="sB2"></div></div></div><div id="sBtns" style="display:none"><button id="bUp" aria-label="Ulepsz"><svg viewBox="0 0 24 24"><path d="M12 3 4 12h5v5h6v-5h5z" fill="currentColor"/><path d="M5 21h14" stroke="currentColor" stroke-width="2"/></svg><i id="bUpP"></i></button><button id="bSell" aria-label="Sprzedaj"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" font-family="Rajdhani,sans-serif">$</text></svg><i id="bSellP"></i></button></div></div>
     <div id="tip" class="panel hide"></div>
     <div id="bar" class="panel"></div>
     <div id="bar2" class="panel"></div>
     <div id="ctl2" class="panel"><button id="bGo">&raquo; START FALI</button><div class="sm"><button id="bP">Pauza</button><button id="bS">Tempo x1</button><button id="bM">Dźwięk: wł.</button></div></div>
   </div>
 
-  <div id="menu" class="ov">
+  <div id="splash" class="ov">
+    <svg id="logo2" viewBox="0 0 900 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rustwatch">
+      <defs>
+        <filter id="grunge2" x="-2%" y="-5%" width="104%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="4" result="n"/>
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -14 5.0" result="sp"/>
+          <feComposite in="SourceGraphic" in2="sp" operator="out" result="a"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.004 0.6" numOctaves="2" seed="9" result="m"/>
+          <feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -16 4.3" result="sc"/>
+          <feComposite in="a" in2="sc" operator="out"/>
+        </filter>
+      </defs>
+      <g filter="url(#grunge2)">
+        <path d="M12 22H300L328 56H12Z" fill="#4a453f"/>
+        <text x="38" y="48" font-family="Rajdhani,'Arial Narrow',sans-serif" font-weight="700" font-size="26" letter-spacing="10" fill="#e8e0d0">TOWER DEFENSE :</text>
+        <g fill="#e0561f"><path d="M372 22h26l-22 34h-26z"/><path d="M406 22h26l-22 34h-26z"/><path d="M440 22h26l-22 34h-26z"/></g>
+        <text x="450" y="238" text-anchor="middle" textLength="860" lengthAdjust="spacingAndGlyphs" font-family="Rajdhani,'Barlow Condensed','Arial Narrow',Impact,sans-serif" font-weight="700" font-size="190" fill="#d9d0bf" stroke="#d9d0bf" stroke-width="5">RUSTWATCH</text>
+        <path d="M0 160H880L860 166H0Z" fill="#e0561f"/>
+        <path d="M30 262H800L812 276H30Z" fill="#e0561f"/><path d="M826 262H870L858 276H814Z" fill="#e0561f"/>
+        <text x="30" y="332" font-family="Rajdhani,'Arial Narrow',sans-serif" font-weight="700" font-size="32" letter-spacing="13" fill="#a89c8a" textLength="840">OBROŃ · PATROLUJ · PRZETRWAJ</text>
+      </g>
+    </svg>
+    <p class="sub">Obroń bazę przed zombie i szabrownikami.</p>
+    <button id="go">Zaczynamy</button>
+    <div id="ver2" class="sub" style="font-size:.85rem"></div>
+  </div>
+
+  <div id="menu" class="ov hide">
     <button id="spk" title="Dźwięk">🔊</button><button id="gearM" title="Grafika">⚙</button>
     <svg id="logo" viewBox="0 0 900 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rustwatch">
       <defs>
@@ -118,12 +145,12 @@
 
 
 
-<script src="js/version.js?v=0.34.1"></script>
-<script src="js/assets.js?v=0.34.1"></script>
-<script src="js/audio.js?v=0.34.1"></script>
-<script src="js/scores.js?v=0.34.1"></script>
-<script src="js/vendor/pixi.min.js?v=0.34.1"></script>
-<script src="js/gl.js?v=0.34.1"></script>
-<script src="js/game.js?v=0.34.1"></script>
+<script src="js/version.js?v=0.35.0"></script>
+<script src="js/assets.js?v=0.35.0"></script>
+<script src="js/audio.js?v=0.35.0"></script>
+<script src="js/scores.js?v=0.35.0"></script>
+<script src="js/vendor/pixi.min.js?v=0.35.0"></script>
+<script src="js/gl.js?v=0.35.0"></script>
+<script src="js/game.js?v=0.35.0"></script>
 </body>
 </html>
