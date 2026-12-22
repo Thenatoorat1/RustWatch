@@ -142,6 +142,11 @@ window.GL=(()=>{
   }
   function enemy(e,now,ctx,M,CX,CY){
     const d=ctx.ENEMIES[e.k],t=T('enemy_'+e.k);if(!t)return;const sz=d.sz||d.r*5.4;
+    if(d.crawl){ // pełzak: kotwica przy dolnej krawędzi ciała, płaski cień-plama pod ciałem, falowanie bez podskoków
+      const ft=Assets.foot('enemy_'+e.k),gy=e.y+sz*.38,f=e.face||1,w=ft.w*sz,ph=now*5+e.x*.04,nd=Math.hypot(CX-e.x,CY-e.y),att=nd<M.reach+46,lx=att?(CX-e.x)/nd*Math.sin(now*14+e.x)*3:0;
+      let o=pool.e.get(e);if(!o){o={s:new PIXI.Sprite(t),bl:new PIXI.Sprite(TX.blob)};o.s.anchor.set(.5,ft.b);o.bl.anchor.set(.5);o.bl.tint=0;o.bl.alpha=.5;ents.addChild(o.s);shadowL.addChild(o.bl);pool.e.set(e,o)}
+      o.seen=ctx.fr;o.s.position.set(e.x+lx+Math.sin(ph)*1.6,gy);o.s.rotation=Math.sin(ph)*.035;o.s.scale.set(f*sz/t.width*(1+Math.sin(ph*1.3)*.025),sz/t.height);o.s.zIndex=e.y;o.s.tint=e.flash>0?0xff9c8c:0xffffff;
+      o.bl.width=w*1.05;o.bl.height=w*.26;o.bl.position.set(e.x+lx,gy-1);return}
     let o=pool.e.get(e);if(!o){o={s:new PIXI.Sprite(t),sh:new PIXI.Sprite(t)};o.s.anchor.set(.5,.8);ents.addChild(o.s);o.sh.anchor.set(.5,1);o.sh.tint=0;o.sh.alpha=.34;shadowL.addChild(o.sh);pool.e.set(e,o)}
     o.seen=ctx.fr;const bob=Math.sin(now*9+e.x*.05)*2,nd=Math.hypot(CX-e.x,CY-e.y),att=nd<M.reach+46,lg=att?Math.sin(now*16+e.x)*6:0;
     const ex=att?(CX-e.x)/nd*lg:0,ey=att?(CY-e.y)/nd*lg*.5:0,f=e.face||1;
@@ -151,8 +156,9 @@ window.GL=(()=>{
   }
   function dying(q,ctx){
     const d=ctx.ENEMIES[q.k],t=T('enemy_'+q.k);if(!t)return;const sz=d.sz||d.r*5.4;
-    let o=pool.d.get(q);if(!o){o={s:new PIXI.Sprite(t)};o.s.anchor.set(.5,.8);ents.addChild(o.s);pool.d.set(q,o)}
+    let o=pool.d.get(q);if(!o){o={s:new PIXI.Sprite(t)};o.s.anchor.set(.5,d.crawl?Assets.foot('enemy_'+q.k).b:.8);ents.addChild(o.s);pool.d.set(q,o)}
     o.seen=ctx.fr;const e1=Math.min(1,q.t/.35),ez=1-Math.pow(1-e1,3);
+    if(d.crawl){o.s.position.set(q.x,q.y+sz*.38);o.s.rotation=0;o.s.scale.set(q.face*sz/t.width*(1+ez*.08),sz/t.height*(1-ez*.35));o.s.alpha=Math.max(0,1-Math.max(0,q.t-.45)/.35);o.s.zIndex=q.y-1;return}
     o.s.position.set(q.x,q.y+sz*.3);o.s.rotation=q.face*ez*Math.PI/2*.92;o.s.scale.set(q.face*sz/t.width,sz/t.height);o.s.alpha=Math.max(0,1-Math.max(0,q.t-.45)/.35);o.s.zIndex=q.y-1;
   }
   function wall(w,ctx){

@@ -4,7 +4,7 @@
 window.GuardAnim={
   CELL:192,FEET:180/192,STRIDE:44,
   // typ strażnika -> arkusze (chodzenie / chodzenie ze strzelaniem); Karabin=1, Snajper=2
-  SH:{0:{walk:'shooter_walk',shoot:'shooter_shoot'},1:{walk:'guard_walk',shoot:'guard_shoot'},2:{walk:'sniper_walk',shoot:'sniper_shoot'},3:{walk:'mortar_walk',shoot:'mortar_shoot'}},
+  SH:{0:{walk:'shooter_walk',shoot:'shooter_shoot'},1:{walk:'guard_walk',shoot:'guard_shoot'},2:{walk:'sniper_walk',shoot:'sniper_shoot'},3:{walk:'mortar_walk',shoot:'mortar_shoot'},4:{walk:'cryo_walk',shoot:'cryo_shoot'},5:{walk:'saw_walk',shoot:'saw_shoot'}},
   has:t=>!!GuardAnim.SH[t],
   ok:t=>{const h=GuardAnim.SH[t];return !!(h&&Assets.img(h.walk)&&Assets.img(h.shoot))},
   // kąt (ekran, y w dół) -> wiersz arkusza: S,SW,W,NW,N,NE,E,SE
@@ -29,7 +29,7 @@ window.Assets=(()=>{
   for(let i=0;i<10;i++)names.push('enemy_'+i); // Pełzak ... Boss
   for(const n of ['sedan','sedan2','pickup','pickup2','trailer','crates','crates2','sandbag','fence','tent','bunker','hut','hut2','hangar','genny','tank','barrier','busstop','tarp','fence2','fire','tree','tree2','dish','tower','bush'])names.push('o_'+n);
   names.push('path_a','path_b','w_bagA','w_bagB','w_horiz','w_jersey','w_vert','w_fenceA','w_sand_h','w_sand_v','w_fence_h','w_fence_v','w_jersey_h','w_jersey_v','o_watch');
-  names.push('guard_walk','guard_shoot','sniper_walk','sniper_shoot','shooter_walk','shooter_shoot','mortar_walk','mortar_shoot'); // arkusze animacji strażników (Karabin, Snajper): 8x8 klatek po 192 px (wiersze: S,SW,W,NW,N,NE,E,SE); *_shoot = chodzenie ze strzelaniem
+  names.push('guard_walk','guard_shoot','sniper_walk','sniper_shoot','shooter_walk','shooter_shoot','mortar_walk','mortar_shoot','cryo_walk','cryo_shoot','saw_walk','saw_shoot'); // arkusze animacji strażników (Karabin, Snajper): 8x8 klatek po 192 px (wiersze: S,SW,W,NW,N,NE,E,SE); *_shoot = chodzenie ze strzelaniem
   const imgs={};
   function load(){
     return Promise.all(names.map(n=>new Promise(res=>{
