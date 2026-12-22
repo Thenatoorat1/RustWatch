@@ -462,9 +462,9 @@ function buildBar(){
  const sh=$('bar');sh.innerHTML='';
  UNITS.forEach((u,i)=>{
   const b=document.createElement('button');b.className='slot';b.dataset.i=i;
-  b.innerHTML='<span class="k">'+(i+1)+'</span><img src="assets/unit_'+i+'.png" alt=""><span class="c"></span>';
+  b.innerHTML='<span class="k">'+(i+1)+'</span><img src="assets/portrait_'+i+'.jpg" alt=""><span class="c"></span>';
   b.onpointerdown=e=>{if(b.disabled||!running||paused)return;if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();drag={i,sx:e.clientX,sy:e.clientY,moved:false,ok:false,snap:null};};
- const show=()=>{const t=$('tip'),st=u;t.innerHTML='<div class="th"><img src="assets/unit_'+i+'.png" alt=""><b>'+u.n.toUpperCase()+'</b><span>'+(S?cost(S,i):u.cost)+' ZŁ</span></div><p>'+DESC[i]+'</p>';t.classList.remove('hide')};
+ const show=()=>{const t=$('tip'),st=u;t.innerHTML='<div class="th"><img src="assets/portrait_'+i+'.jpg" alt=""><b>'+u.n.toUpperCase()+'</b><span>'+(S?cost(S,i):u.cost)+' ZŁ</span></div><p>'+DESC[i]+'</p>';t.classList.remove('hide')};
   b.onmouseenter=show;b.onmouseleave=()=>$('tip').classList.add('hide');
   sh.appendChild(b);
  });
@@ -515,7 +515,7 @@ function updHud(){
  // wybrany strażnik / baza
  if(sel&&S.units.includes(sel)){
   const b=UNITS[sel.type],st=uStat(sel);
-  $('sImg').src='assets/unit_'+sel.type+'.png';
+  $('sImg').src='assets/portrait_'+sel.type+'.jpg';
   $('sName').textContent=b.n.toUpperCase();$('sSub').textContent=(sel.fixed?'WIEŻA':'STRAŻNIK')+' · POZ. '+sel.lvl+(sel.up?' · ★'+sel.up:'');
   const uc=UPC[sel.up||0],bu=$('bUp');bu.style.display='';bu.disabled=uc==null||S.gold<uc;bu.textContent=uc==null?'ULEPSZENIE MAKS.':'ULEPSZ · '+uc+' ZŁ';
   $('sB1').className='seg or';$('sB1').innerHTML=seg(Math.max(1,Math.round(Math.min(1,st.dmg/st.rate/40)*10)),10);

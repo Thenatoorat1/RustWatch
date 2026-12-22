@@ -41,10 +41,10 @@ canvas{width:100%;height:100%;display:block;touch-action:manipulation}
 #bar{left:318px;bottom:10px;width:386px;height:70px;padding:5px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;pointer-events:auto}
 .slot{position:relative;border:1.5px solid #5a5f66;background:linear-gradient(#25282c,#141618);color:var(--ink);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;cursor:pointer;font:inherit;box-shadow:none;border-radius:0}
 .slot:hover:not(:disabled){border-color:var(--or);background:linear-gradient(#34281c,#1a1511)}
-.slot img{width:36px;height:36px;object-fit:contain}
-.slot .k{position:absolute;left:3px;top:1px;font-size:11px;color:var(--or2);font-weight:700}
-.slot .c{font-size:13px;color:var(--or2);font-weight:700;letter-spacing:.03em}
-.slot:disabled{opacity:.42;cursor:not-allowed}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.slot .k{position:absolute;z-index:1;left:0;top:0;padding:0 4px;font-size:11px;line-height:14px;color:var(--or2);font-weight:700;background:rgba(0,0,0,.7)}
+.slot .c{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:13px;line-height:16px;color:var(--or2);font-weight:700;letter-spacing:.03em;background:linear-gradient(transparent,rgba(0,0,0,.88) 45%);padding-top:6px;text-shadow:0 1px 2px #000}
+.slot:disabled{opacity:.42;filter:grayscale(.6);cursor:not-allowed}
 #bar2{left:318px;bottom:86px;width:386px;height:50px;padding:4px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;pointer-events:auto}
 #tip{left:318px;bottom:144px;width:332px;padding:7px 11px;pointer-events:none;background:linear-gradient(#1f2226,#101214)}
 #tip .th{display:flex;align-items:center;gap:8px}
@@ -107,7 +107,7 @@ button{font:inherit;cursor:pointer}
 #wrap.portrait #ctl2{left:6px;right:6px;bottom:6px;width:auto;height:68px}
 #wrap.portrait .sm button{font-size:12px;min-height:0}
 #wrap.portrait #bar{left:6px;right:6px;bottom:80px;width:auto;height:78px;transform:none}
-#wrap.portrait .slot img{width:42px;height:42px}
+
 #wrap.portrait #bar2{left:6px;right:6px;bottom:162px;width:auto;height:50px;transform:none}
 #wrap.portrait #selp{left:6px;right:6px;bottom:216px;width:auto;height:84px}
 #wrap.portrait #tip{display:none}
@@ -123,7 +123,7 @@ button{font:inherit;cursor:pointer}
 
 #bUp{position:absolute;right:8px;top:7px;pointer-events:auto;padding:3px 9px;font:700 12px Rajdhani,system-ui;letter-spacing:.08em;background:linear-gradient(#f08a24,#b8610f);color:#140c04;border:1.5px solid #ffcf8a;border-radius:0;cursor:pointer}
 #bUp:disabled{opacity:.45;cursor:not-allowed}
-.slot.act{border-color:#ffd23c;background:linear-gradient(#4a3a14,#1a1511)}
+.slot.act{border-color:#ffd23c;background:linear-gradient(#4a3a14,#1a1511);box-shadow:0 0 0 2px #ffd23c inset}
 
 #menu{background:radial-gradient(ellipse at center,rgba(8,9,11,.1),rgba(8,9,11,.78) 90%),linear-gradient(rgba(8,9,11,.1),rgba(8,9,11,.3)),url(../assets/bg.jpg) center/cover}
 #logo{width:min(760px,92vw);height:auto;filter:drop-shadow(0 6px 16px rgba(0,0,0,.8))}
