@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Rustwatch to prototyp gry typu tower defense / survivors o obronie bazy przed zombie i szabrownikami. Kupujesz i scalasz wieżyczki jadące po pętli taśmociągu wokół rdzenia, odpierasz fale wrogów i po każdej fali wybierasz kartę ulepszenia. Ciemny, neonowy styl; podobne do Vampire Survivors i Mergest Kingdom.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=0.35.0">
+<link rel="stylesheet" href="css/style.css?v=0.36.0">
 </head>
 <body>
 <div id="wrap">
@@ -101,6 +101,7 @@
     <label>Światła i poświata<input id="gGlow" class="cu" type="checkbox"></label>
     <label>Winieta<input id="gVig" class="cu" type="checkbox"></label>
     <label>Cząsteczki<select id="gPart" class="cu"><option value="high">Dużo</option><option value="med">Średnio</option><option value="low">Mało</option></select></label>
+    <label>Efekty (strzały, wybuchy)<select id="gFx"><option value="high">Pełne</option><option value="med">Średnie</option><option value="low">Oszczędne</option><option value="off">Wyłączone</option></select></label>
     <label>Rozdzielczość<select id="gRes" class="cu"><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option></select></label>
     <label>Licznik FPS<input id="gShowFps" type="checkbox"></label>
     <label>Diagnostyka<input id="gDiag" type="checkbox"></label>
@@ -145,12 +146,13 @@
 
 
 
-<script src="js/version.js?v=0.35.0"></script>
-<script src="js/assets.js?v=0.35.0"></script>
-<script src="js/audio.js?v=0.35.0"></script>
-<script src="js/scores.js?v=0.35.0"></script>
-<script src="js/vendor/pixi.min.js?v=0.35.0"></script>
-<script src="js/gl.js?v=0.35.0"></script>
-<script src="js/game.js?v=0.35.0"></script>
+<script src="js/version.js?v=0.36.0"></script>
+<script src="js/assets.js?v=0.36.0"></script>
+<script src="js/audio.js?v=0.36.0"></script>
+<script src="js/scores.js?v=0.36.0"></script>
+<script src="js/vendor/pixi.min.js?v=0.36.0"></script>
+<script src="js/gl.js?v=0.36.0"></script>
+<script src="js/fx.js?v=0.36.0"></script>
+<script src="js/game.js?v=0.36.0"></script>
 </body>
 </html>
