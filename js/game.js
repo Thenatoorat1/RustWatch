@@ -385,12 +385,18 @@ function startWave(){
   list.push(pool[k]);
  }
  if(w===LASTWAVE)list.splice(Math.floor(list.length/2),0,9);
+ S.qa=null;
+ if(w===1){ // fala 1: scenariusz, wrogowie z różnych stron w kolejnych grupach
+  const P=Math.PI,seq=[[0,5,P],[1,4,0],[4,3,-P/2],[2,1,P/2]],ks=[],as=[];
+  for(const [k,c,a] of seq)for(let i=0;i<c;i++){ks.push(k);as.push(a+rnd(-.35,.35))}
+  list.length=0;list.push(...ks.reverse());S.qa=as.reverse();
+ }
  S.weather.at=Math.random()<.4?6+Math.random()*18:0;S.queue=list;S.spawnT=0;S.hpMul=1+(w-1)*.18;
- Sfx.play('wave');S.banner={t:2.2,txt:w===LASTWAVE?'Fala 10: BOSS!':'Fala '+w+': '+(zomb?'Zombie':'Szabrownicy')};
+ Sfx.play('wave');S.banner={t:2.2,txt:w===LASTWAVE?'Fala 10: BOSS!':w===1?'Fala 1: z dwóch stron!':'Fala '+w+': '+(zomb?'Zombie':'Szabrownicy')};
 }
-function spawn(k){
+function spawn(k,ang){
  const x0=CX-BOX.bx-40,y0=CY-BOX.by0-40,x1=CX+BOX.bx+40,y1=CY+BOX.by1+40;
- const a=Math.random()*Math.PI*2,dx=Math.cos(a),dy=Math.sin(a);
+ const a=ang==null?Math.random()*Math.PI*2:ang,dx=Math.cos(a),dy=Math.sin(a);
  if(M.multi){const x=CX+dx*(M.hw+70),y=CY+dy*(M.hh+70),e=ENEMIES[k],hp=e.hp*S.hpMul;S.enemies.push({k,x,y,hp,max:hp,sp:e.sp*rnd(.9,1.1),slowT:0,side:Math.random()<.5?-1:1});return}
  let t=1e9;
  if(dx>0)t=Math.min(t,(x1-CX)/dx);else if(dx<0)t=Math.min(t,(x0-CX)/dx);
@@ -424,7 +430,7 @@ function update(dt){
  if(s.banner){s.banner.t-=dt;if(s.banner.t<=0)s.banner=null}
  {const wz=s.weather;if(wz.type){wz.t+=dt;if(wz.t>wz.dur)wz.type=null}
   else if(s.state==='wave'&&wz.at>0){wz.at-=dt;if(wz.at<=0){wz.type=['rain','dust','fog'][Math.floor(Math.random()*3)];wz.t=0;wz.dur=14+Math.random()*16}}}
- if(s.state==='countdown'){s.cd-=dt;if(s.cd<=0)startWave()}
+ if(s.state==='countdown'){if(!s.hold)s.cd-=dt;if(s.cd<=0)startWave()}
  // pas
  for(const u of s.units){
   u.flash=Math.max(0,u.flash-dt);u.aimT=Math.max(0,(u.aimT||0)-dt);u.rec=Math.max(0,(u.rec||0)-dt*5);if(u.fixed)continue;
@@ -434,7 +440,7 @@ function update(dt){
  // spawn
  if(s.state==='wave'&&s.queue.length){
   s.spawnT-=dt;
-  if(s.spawnT<=0){spawn(s.queue.pop());s.spawnT=Math.max(.2,.7-s.wave*.04)}
+  if(s.spawnT<=0){spawn(s.queue.pop(),s.qa?s.qa.pop():undefined);s.spawnT=Math.max(.2,.7-s.wave*.04)}
  }
  // wystawianie kupionych strażników na punkcie startu
  if(s.pend.length){let free=true;for(const u of s.units){if(u.fixed)continue;const q=((u.d%LEN)+LEN)%LEN;if(Math.min(q,LEN-q)<95)free=false}
@@ -589,7 +595,7 @@ function buildBar(){
  $('bM').onclick=()=>{Sfx.toggle();upM()};$('spk').onclick=()=>{Sfx.toggle();upM()};upM();
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.ov button'))Sfx.play('click')});
  $('bS').onclick=()=>{speed=speed===1?2:1;$('bS').textContent='Tempo x'+speed};
- $('bGo').onclick=()=>{if(running&&S&&S.state==='countdown')S.cd=0};
+ $('bGo').onclick=()=>{if(running&&S&&S.state==='countdown'){S.hold=false;S.cd=0}};
 }
 function wavePool(w){const zomb=w%2===1,pool=zomb?[0,1,2,3,4]:[5,6,7,8];return{zomb,pool,kinds:Math.min(pool.length,2+Math.floor(w/2))}}
 let wSig='';
@@ -611,7 +617,7 @@ function updHud(){
  const sig=JSON.stringify(cnt);
  if(sig!==wSig){wSig=sig;[...$('wList').children].forEach((d,k)=>{d.style.display=k in cnt?'':'none';d.lastChild.textContent=cnt[k]>0?cnt[k]:''})}
  const go=$('bGo');
- if(S.state==='countdown'){go.disabled=false;go.innerHTML='&raquo; START FALI ('+Math.max(0,Math.ceil(S.cd))+')'}
+ if(S.state==='countdown'){go.disabled=false;go.innerHTML='&raquo; START FALI'+(S.hold?'':' ('+Math.max(0,Math.ceil(S.cd))+')')}
  else{go.disabled=true;go.innerHTML=S.state==='wave'?'FALA TRWA':'WYBIERZ KARTĘ'}
  // wybrany strażnik / baza
  $('hImg').src='assets/'+M.base+'.png';$('hB1').innerHTML=seg(Math.round(10*S.core.hp/S.core.max),10);$('hB2').innerHTML=seg(Math.round(10*beltN(S)/MAXU),10);
@@ -643,7 +649,7 @@ function updShop(){
   document.querySelectorAll('#bar2 .wb[data-w]').forEach(b=>{b.querySelector('.c').textContent=S.walls.length>=MAXW?'MAX':wc+' ZŁ';b.disabled=wd});
   const tb=$('bTow');if(tb){const tc=tCost(S),free=freeSites().length;tb.querySelector('.c').textContent=free?tc+' ZŁ':'BRAK POLA';tb.querySelector('img').src='assets/obj/watch.png';tb.disabled=!running||!free||S.gold<tc;if(tb.disabled&&towerMode)setMode('')}
   syncModes()}
- updHud();
+ updHud();tutUpd();
 }
 function openPm(){if(!running||S.state==='over')return;const pm=$('pm');if(!pm.classList.contains('hide'))return;
  pm.dataset.p=paused?'':1;if(!paused)togglePause();const v=Sfx.vol;$('vM').value=Math.round(v.m*100);$('vS').value=Math.round(v.s*100);$('pmMenu').textContent='Menu główne';pm.classList.remove('hide')}
@@ -652,7 +658,9 @@ function togglePause(){if(!running)return;paused=!paused;$('bP').textContent=pau
 function layout(){
  const wr=$('wrap'),cw=wr.clientWidth||960,ch=wr.clientHeight||600,dpr=Math.min(2,window.devicePixelRatio||1);
  const portrait=cw/ch<1.05;wr.classList.toggle('portrait',portrait);
- const s=portrait?1:Math.max(.55,Math.min(cw/1060,ch/640,1.3));
+ const small=!portrait&&(cw<900||ch<480),s=portrait?1:small?Math.max(.74,Math.min(cw/1060,1)):Math.max(.55,Math.min(cw/1060,ch/640,1.3));
+ if(small!==layout.sm){layout.sm=small;if(small)$('objs').classList.add('min')}
+ wr.classList.toggle('small',small);
  $('ui').style.setProperty('--s',s);
  C.width=Math.round(cw*dpr);C.height=Math.round(ch*dpr);
  let top=8,bot=90*s;
@@ -661,7 +669,7 @@ function layout(){
   if(portrait)top=R('wavep').bottom-wb.top+6;
   bot=wb.bottom-Math.min(R('bar2').top,R('bar').top,R('ctl2').top,...(portrait?[]:[R('selp').top]))+6;
  }
- const bx=M.hw+(M.multi?(portrait?100:300):(portrait?180:400)),by0=M.hh+(M.multi?(portrait?160:230):(portrait?220:300)),by1=M.hh+(M.multi?(portrait?100:170):(portrait?150:240));BOX={bx,by0,by1};const bw=2*bx,bh=by0+by1,ah=Math.max(120,ch-top-bot);
+ const bx=M.hw+(M.multi?(portrait?100:small?150:300):(portrait?180:small?200:400)),by0=M.hh+(M.multi?(portrait?160:small?150:230):(portrait?220:small?150:300)),by1=M.hh+(M.multi?(portrait?100:small?110:170):(portrait?150:small?120:240));BOX={bx,by0,by1};const bw=2*bx,bh=by0+by1,ah=Math.max(120,ch-top-bot);
  const sc=Math.min(cw/bw,ah/bh,1.3);
  baseCam={sc,ox:cw/2-CX*sc,oy:top+ah/2-(CY+(by1-by0)/2)*sc};
  cam={dpr,cw,ch,sc:0,ox:0,oy:0};applyZoom();
@@ -1008,6 +1016,30 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyT'){styWall();return}
  const n=+e.key;if(n>=1&&n<=6)buy(n-1);if(n===7&&S&&running&&!paused&&S.walls.length<MAXW&&S.gold>=wallCost()){setMode(wallMode?'':'w');updShop()}if(n===8&&S&&running&&!paused&&freeSites().length){setMode(towerMode?'':'t');updShop()}
 });
+
+/* ---------- samouczek (pierwsza gra) ---------- */
+const TUT=[
+ {t:'Kup drugiego Strzelca: dotknij „1” w pasku na dole. Pojawi się na starcie pasa.',hl:'#bar .slot[data-i="0"]',ok:s=>s.units.filter(u=>u.type===0&&u.lvl===1).length+s.pend.filter(t=>t===0).length>=2},
+ {t:'Scal ich: dotknij Strzelca na torze, potem drugiego Strzelca. Powstanie mocniejszy.',ok:s=>s.units.some(u=>u.lvl>=2)},
+ {t:'Barykada zatrzymuje wrogów. Wybierz ZAPORA i dotknij pole poza torem (opcjonalnie).',hl:'#bar2 .wb[data-w="2"]',ok:s=>s.walls.length>=1,opt:1},
+ {t:'Gotowe? Naciśnij START FALI. Wrogowie nadejdą z kilku stron.',hl:'#bGo',ok:s=>s.state!=='countdown'},
+ {t:'Strażnicy strzelają sami. Za zabitych dostajesz złoto, wydaj je na kolejnych.',ok:s=>s.state!=='wave'},
+ {t:'Po każdej fali wybierasz kartę: stały bonus do końca gry.',ok:s=>s.state==='countdown'}
+];
+let tutI=-1,tutHl=null;
+function tutStart(){let done=false;try{done=localStorage.getItem('rw-tut')==='1'}catch(e){}
+ if(done){tutI=-1;$('tut').classList.add('hide');return}
+ tutI=0;S.hold=true;S.gold+=20;tutShow()}
+function tutEnd(){tutI=-1;if(S)S.hold=false;try{localStorage.setItem('rw-tut','1')}catch(e){}$('tut').classList.add('hide');tutClr()}
+function tutClr(){if(tutHl){tutHl.classList.remove('hl');tutHl=null}}
+function tutShow(){const st=TUT[tutI];tutClr();$('tutN').textContent=(tutI+1)+'/'+TUT.length;$('tutT').textContent=st.t;$('tut').classList.remove('hide');
+ if(st.hl){const e=document.querySelector(st.hl);if(e){e.classList.add('hl');tutHl=e}}
+ if(S&&tutI>=3)S.hold=false}
+function tutUpd(){if(tutI<0||!S)return;
+ let ch=false;while(tutI<TUT.length&&TUT[tutI].ok(S)){tutI++;ch=true}
+ if(tutI>=TUT.length){tutEnd();return}
+ if(ch)tutShow()}
+$('tutX').onclick=()=>{if(tutI>=0&&tutI<TUT.length&&TUT[tutI].opt){tutI++;tutShow();return}tutEnd()};
 function begin(){
  M=MAPS[mapSel];MAXU=M.maxu;buildPath(M);
  Sfx.load();Sfx.music('game');
@@ -1016,7 +1048,7 @@ function begin(){
  $('bP').textContent='Pauza';$('bS').textContent='Tempo x1';$('ui').classList.remove('hide');layout();wSig='';makeDecor();
  if(GLON)GL.build({M,S,CX,CY,pts,LEN,posAt,pathCv,pathBox,PS});
  addUnit(S,0);addUnit(S,2);
- updShop();
+ tutStart();updShop();
 }
 $('start').onclick=begin;
 $('go').onclick=()=>{$('splash').classList.add('hide');$('menu').classList.remove('hide');Sfx.music('menu')};
