@@ -61,13 +61,14 @@ window.Assets=(()=>{
   names.push('path_a','path_b','w_bagA','w_bagB','w_horiz','w_jersey','w_vert','w_fenceA','w_sand_h','w_sand_v','w_fence_h','w_fence_v','w_jersey_h','w_jersey_v','o_watch');
   for(const k of [0,1,2,4,5,6,7,8,9])names.push('zom_'+k+'_walk','zom_'+k+'_att'); // arkusze animacji wrogów (webp)
   names.push('guard_walk','guard_shoot','sniper_walk','sniper_shoot','shooter_walk','shooter_shoot','mortar_walk','mortar_shoot','cryo_walk','cryo_shoot','saw_walk','saw_shoot'); // arkusze animacji strażników (Karabin, Snajper): 8x8 klatek po 192 px (wiersze: S,SW,W,NW,N,NE,E,SE); *_shoot = chodzenie ze strzelaniem
+  for(const n of ['boom','muzzle','smoke','decal','splash','proj','acid','frost','fire','ruin_1','ruin_2'])names.push('fx_'+n); // efekty: assets/fx/fx_*.webp
   const imgs={};
   function load(){
     return Promise.all(names.map(n=>new Promise(res=>{
       const im=new Image();
       im.onload=()=>{imgs[n]=im;res()};
       im.onerror=()=>res();           // brak pliku to nie błąd
-      im.src=(n.startsWith('w_')?'assets/wall/'+n.slice(2)+'.png':n.startsWith('o_')?'assets/obj/'+n.slice(2)+(/^o_(tree|bush)_[a-z]+\d$/.test(n)?'.webp':'.png'):'assets/'+n+((n==='bg'||n.startsWith('path_'))?'.jpg':n.startsWith('zom_')?'.webp':'.png'))+'?v='+(window.VERSION||'');
+      im.src=(n.startsWith('fx_')?'assets/fx/'+n+'.webp':n.startsWith('w_')?'assets/wall/'+n.slice(2)+'.png':n.startsWith('o_')?'assets/obj/'+n.slice(2)+(/^o_(tree|bush)_[a-z]+\d$/.test(n)?'.webp':'.png'):'assets/'+n+((n==='bg'||n.startsWith('path_'))?'.jpg':n.startsWith('zom_')?'.webp':'.png'))+'?v='+(window.VERSION||'');
     })));
   }
   // Podstawa (kontakt z ziemią) wyliczona z alfa-maski: b = dolna krawędź bryły (ułamek wysokości, bez luźnych chwastów/gruzu),
