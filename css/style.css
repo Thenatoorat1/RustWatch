@@ -200,3 +200,28 @@ body.gl2d #gl{display:none}
 #wrap.portrait #wList{min-height:0;margin-top:2px;gap:4px}
 #wrap.portrait .wp{width:32px;height:32px}
 #wrap.portrait .wp i{font-size:11px}
+
+/* ---------- samouczek, telefon ---------- */
+#tut{left:50%;top:52px;transform:translateX(-50%);width:min(380px,calc(100% - 24px));padding:8px 12px 8px 34px;display:flex;align-items:center;gap:8px;pointer-events:auto;z-index:13;background:linear-gradient(#2c2014,#171009);border-color:var(--or);font-size:15px;line-height:1.2;font-weight:600}
+#tutN{position:absolute;left:8px;top:6px;font-size:12px;color:var(--or2);letter-spacing:.06em}
+#tutT{flex:1}
+#tutX{background:none;border:1px solid #5a5f66;color:var(--mut);font:inherit;font-size:12px;padding:3px 8px;cursor:pointer;flex:none}
+#wrap.portrait #ui #tut{top:128px;left:6px;right:6px;width:auto}
+#wrap.small #tut{top:46px;width:min(340px,50%);font-size:13px}
+@keyframes hlp{50%{box-shadow:0 0 0 3px var(--or),0 0 14px 4px rgba(240,138,36,.8)}}
+.hl{animation:hlp 1s ease-in-out infinite;position:relative;z-index:3}
+@media (hover:none){#tip{display:none!important}}
+@media (max-height:480px){
+ #menu{gap:6px;padding:8px;justify-content:flex-start}
+ #logo{width:auto;height:min(26vh,100px)}
+ #maps{gap:6px;flex-wrap:nowrap}
+ .map{width:calc((100vw - 56px)/5);max-width:150px;padding:4px 3px 5px;font-size:.78rem}
+ .map img{height:40px}.map b{font-size:.9rem;letter-spacing:.04em}
+ .map span{display:none}
+ #menu>.sub,#menu p.sub{font-size:.85rem}
+ #menu>button#start{padding:7px 24px;font-size:18px;flex:none}
+ #menu>button.sec{padding:5px 16px;font-size:13px}
+ #menuBoard{display:none}
+}
+.stats span{white-space:nowrap}
+#wrap.small #objs{width:292px}

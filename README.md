@@ -70,3 +70,6 @@ Diagnostyka w ustawieniach grafiki (wrogowie, pociski, fx, obiekty sceny, czas l
 
 ## v0.30.0
 Mapa „Garnizon”: duży tor z trzema bazami w środku. Bunkier = główna baza (jej zniszczenie kończy grę), Wieża ciśnień i Przyczepa = placówki z własnym życiem (80). Wrogowie idą do najbliższej żywej bazy (wspólne pole przepływu z wielu celów). Po każdej fali żywe placówki dają +12 ZŁ i naprawiają się o 30%; padnięta placówka przestaje dawać bonus (wrogowie przekierowują na pozostałe) i jest tracona do końca gry. Wygrana z żywymi placówkami daje +150 pkt za każdą.
+
+## v0.38.0
+Telefon w poziomie: większy interfejs i bliższy widok planszy, ekran wyboru mapy mieści się bez przewijania, opisy przy najechaniu ukryte na urządzeniach dotykowych. Samouczek przy pierwszej grze (kup, scal, barykada, start fali; przycisk Pomiń, zapamiętany w localStorage `rw-tut`). Fala 1 to scenariusz: pięć Pełzaków z lewej, czterech Biegaczy z prawej, trzy Roje z góry i Grubas z dołu.
