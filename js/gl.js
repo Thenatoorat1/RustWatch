@@ -2,7 +2,7 @@
    Etykiety, efekty 2D i interfejs zostają na nakładce canvas. Gdy WebGL2 niedostępny, gra używa canvasu 2D. */
 window.GL=(()=>{
   const L={ready:false,on:false,settings:null};
-  let app,world,bgS,pathS,trackG,arrows,shadowL,ents,lightL,screen,veil,vig,rainC,dustC,fogC,flashS,blur;
+  let app,world,bgS,pathS,trackG,arrows,shadowL,ents,lightL,decalL,decalSp=[],ruinSp=[],screen,veil,vig,rainC,dustC,fogC,flashS,blur;
   let P=null,texCache=new Map(),subCache=new Map(),pool={u:new Map(),e:new Map(),d:new Map(),w:new Map(),t:new Map()};
   let decorSp=[],baseSp=[],glows=[],arrowSp=[],cw=0,ch=0,res=1,lightning={t:0,next:6},tmpM=null;
   const T=n=>{const im=Assets.img(n);if(!im)return null;let t=texCache.get(n);if(!t){t=PIXI.Texture.from(im);texCache.set(n,t)}return t};
@@ -30,7 +30,7 @@ window.GL=(()=>{
       app.canvas.id='gl';host.insertBefore(app.canvas,host.firstChild);
       tmpM=new PIXI.Matrix();
       world=new PIXI.Container();screen=new PIXI.Container();app.stage.addChild(world,screen);
-      shadowL=new PIXI.Container();ents=new PIXI.Container();ents.sortableChildren=true;lightL=new PIXI.Container();
+      decalL=new PIXI.Container();shadowL=new PIXI.Container();ents=new PIXI.Container();ents.sortableChildren=true;lightL=new PIXI.Container();
       TX.rain=cvTex(4,24,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(200,220,240,0)');g.addColorStop(1,'rgba(200,220,240,.7)');x.fillStyle=g;x.fillRect(1,0,2,h)});
       TX.dust=cvTex(24,8,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(225,185,120,0)');g.addColorStop(1,'rgba(225,185,120,.7)');x.fillStyle=g;x.fillRect(0,2,w,4)});
       TX.blob=radial(128,[[0,'rgba(0,0,0,1)'],[.55,'rgba(0,0,0,.75)'],[1,'rgba(0,0,0,0)']]);
@@ -55,7 +55,7 @@ window.GL=(()=>{
   function clearAll(){
     for(const c of [world,screen])c.removeChildren().forEach(o=>o.destroy&&o.destroy());
     for(const k in pool)pool[k].clear();
-    decorSp=[];baseSp=[];glows=[];arrowSp=[];outerSp=null;
+    decorSp=[];baseSp=[];decalSp=[];ruinSp=[];glows=[];arrowSp=[];outerSp=null;
   }
 
   // statyczna warstwa lasu poza mapą (jedna tekstura z canvasu), tuż nad tłem
@@ -66,7 +66,15 @@ window.GL=(()=>{
   }
   L.setOuter=function(o){outerO=o;if(L.ready&&P)putOuter()};
   // budowa statycznych elementów mapy
-  L.baseDead=function(i){const b=baseSp[i];if(!b)return;b.sp.tint=0x555555;b.sp.alpha=.6;if(b.sh)b.sh.visible=false};
+  L.baseDead=function(i,rb){const b=baseSp[i];if(!b)return;if(b.sh)b.sh.visible=false;
+    const t=rb&&T(rb.nm);if(t){b.sp.visible=false;const r=new PIXI.Sprite(t);r.anchor.set(0,0);r.position.set(rb.left,rb.top);r.width=rb.w;r.height=rb.h;r.zIndex=rb.bottom;ents.addChild(r);ruinSp.push(r);return}
+    b.sp.tint=0x555555;b.sp.alpha=.6};
+  /* ślady na ziemi z FX.D (pod cieniami i jednostkami): sprite'y z puli, podtekstury arkuszy 256 px */
+  L.ground=function(list){if(!L.ready||!decalL)return;const C=FX.CELL;
+    for(let i=0;i<list.length;i++){const d=list[i];let s=decalSp[i];if(!s){s=new PIXI.Sprite();s.anchor.set(.5);decalL.addChild(s);decalSp[i]=s}
+      const t=sub(d.sheet,d.cell,[(d.cell&3)*C,(d.cell>>2)*C,C,C]);if(!t){s.visible=false;continue}
+      s.visible=d.a>.01;s.texture=t;s.position.set(d.x,d.y);s.width=d.w;s.height=d.h;s.rotation=d.rot;s.alpha=Math.min(1,d.a)}
+    for(let i=list.length;i<decalSp.length;i++)decalSp[i].visible=false};
   L.build=function(o){
     if(!L.ready)return;P=o;clearAll();
     const {M,S,CX,CY,pts,LEN,posAt,pathCv,pathBox}=o;
@@ -86,7 +94,7 @@ window.GL=(()=>{
     arrows=new PIXI.Container();
     const na=Math.floor(LEN/48);for(let i=0;i<na;i++){const s=new PIXI.Sprite(TX.arrow);s.anchor.set(.5);s.alpha=.45;s.scale.set(.85);arrows.addChild(s);arrowSp.push(s)}
     blur=new PIXI.BlurFilter({strength:2.5,quality:1,resolution:.5});
-    world.addChild(bgS,pathS,trackG,arrows,shadowL,ents,lightL);
+    world.addChild(bgS,pathS,trackG,arrows,decalL,shadowL,ents,lightL);
     if(outerO)putOuter();
     // statyczne: dekoracje
     for(const d of S.decor){
