@@ -76,3 +76,6 @@ Telefon w poziomie: większy interfejs i bliższy widok planszy, ekran wyboru ma
 
 ## v0.38.1
 Rzadszy i ciemniejszy las (wrogowie lepiej widoczni), wrogowie pojawiają się w polu widzenia, w pionie bliższy widok planszy, zębatka nie zasłania tytułu, tabliczki strażników na torze tylko przy większym przybliżeniu lub po zaznaczeniu.
+
+## v0.39.0
+Pancerny (wróg typu 3) ma animacje z arkuszy: chód i cios pięścią w 8 kierunkach (zombie w policyjnym pancerzu antyzamieszkowym), jak pozostali wrogowie.
