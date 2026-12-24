@@ -20,13 +20,14 @@ window.GuardAnim={
   }
 };
 /* Animacje wrogów z arkuszy (webp): assets/zom_<typ>_walk.webp (chód/bieg/czołganie) i zom_<typ>_att.webp (atak przy bazie/barykadzie), 8x8 klatek po 192 px, wiersze S,SW,W,NW,N,NE,E,SE.
-   Typy: 0 Pełzak (zombie), 1 Biegacz (bieg), 2 Grubas, 4 Rój (czołganie), 5 Skoczek, 6 Szarżer, 7 Tarcza, 8 Guzik, 9 Boss. Bez arkuszy: 3 Pancerny. Stała linia stóp/ciała przy ziemi: w każdej klatce dół bryły stoi na y=180 (FEET), więc kotwica = FEET.
+   Typy: 0 Pełzak (zombie), 1 Biegacz (bieg), 2 Grubas, 3 Pancerny (policja), 4 Rój (czołganie), 5 Skoczek, 6 Szarżer, 7 Tarcza, 8 Guzik, 9 Boss. Stała linia stóp/ciała przy ziemi: w każdej klatce dół bryły stoi na y=180 (FEET), więc kotwica = FEET.
    K = skala względem sz wroga, ST = droga (px) na jeden cykl 8 klatek chodu, FPS = tempo ataku, SH = szerokość cienia (ułamek rozmiaru; tablica = zależnie od wiersza, dla pełzaka).
    Wrogowie bez arkuszy zostają przy statycznym sprite'cie z animacją proceduralną. */
 window.EnemyAnim={CELL:192,FEET:180/192,
   T:{0:{walk:'zom_0_walk',att:'zom_0_att',K:.95,ST:46,FPS:9,SH:.34},
      1:{walk:'zom_1_walk',att:'zom_1_att',K:.87,ST:62,FPS:12,SH:.32},
      2:{walk:'zom_2_walk',att:'zom_2_att',K:.94,ST:44,FPS:8,SH:.46},
+     3:{walk:'zom_3_walk',att:'zom_3_att',K:.95,ST:38,FPS:8,SH:.4},    // Pancerny: zombie w pancerzu policji (cios pięścią w ataku)
      4:{walk:'zom_4_walk',att:'zom_4_att',K:1.05,ST:34,FPS:9,SH:[.42,.56,.72,.56,.42,.56,.72,.56],crawl:1},
      5:{walk:'zom_5_walk',att:'zom_5_att',K:.95,ST:56,FPS:10,SH:.3},   // Skoczek: nożownik w masce
      6:{walk:'zom_6_walk',att:'zom_6_att',K:.92,ST:64,FPS:10,SH:.36},  // Szarżer: kolczasta pałka (cios w ataku)
@@ -59,7 +60,7 @@ window.Assets=(()=>{
   for(const c of ['tree_oak','tree_leaf','tree_spruce','tree_pine','tree_dead','tree_split','bush_green','bush_pink','bush_thorn','bush_dry'])for(let i=1;i<=5;i++)names.push('o_'+c+i);
   for(const v of ['ul','ur','lr','ll'])names.push('o_watch_'+v);
   names.push('path_a','path_b','w_bagA','w_bagB','w_horiz','w_jersey','w_vert','w_fenceA','w_sand_h','w_sand_v','w_fence_h','w_fence_v','w_jersey_h','w_jersey_v','o_watch');
-  for(const k of [0,1,2,4,5,6,7,8,9])names.push('zom_'+k+'_walk','zom_'+k+'_att'); // arkusze animacji wrogów (webp)
+  for(const k of [0,1,2,3,4,5,6,7,8,9])names.push('zom_'+k+'_walk','zom_'+k+'_att'); // arkusze animacji wrogów (webp)
   names.push('guard_walk','guard_shoot','sniper_walk','sniper_shoot','shooter_walk','shooter_shoot','mortar_walk','mortar_shoot','cryo_walk','cryo_shoot','saw_walk','saw_shoot'); // arkusze animacji strażników (Karabin, Snajper): 8x8 klatek po 192 px (wiersze: S,SW,W,NW,N,NE,E,SE); *_shoot = chodzenie ze strzelaniem
   for(const n of ['boom','muzzle','smoke','decal','splash','proj','acid','frost','fire','ruin_1','ruin_2'])names.push('fx_'+n); // efekty: assets/fx/fx_*.webp
   const imgs={};
