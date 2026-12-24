@@ -73,3 +73,6 @@ Mapa „Garnizon”: duży tor z trzema bazami w środku. Bunkier = główna baz
 
 ## v0.38.0
 Telefon w poziomie: większy interfejs i bliższy widok planszy, ekran wyboru mapy mieści się bez przewijania, opisy przy najechaniu ukryte na urządzeniach dotykowych. Samouczek przy pierwszej grze (kup, scal, barykada, start fali; przycisk Pomiń, zapamiętany w localStorage `rw-tut`). Fala 1 to scenariusz: pięć Pełzaków z lewej, czterech Biegaczy z prawej, trzy Roje z góry i Grubas z dołu.
+
+## v0.38.1
+Rzadszy i ciemniejszy las (wrogowie lepiej widoczni), wrogowie pojawiają się w polu widzenia, w pionie bliższy widok planszy, zębatka nie zasłania tytułu, tabliczki strażników na torze tylko przy większym przybliżeniu lub po zaznaczeniu.

@@ -225,3 +225,4 @@ body.gl2d #gl{display:none}
 }
 .stats span{white-space:nowrap}
 #wrap.small #objs{width:292px}
+#wrap.portrait #gear{left:auto;right:34px;margin-left:0;top:6px}

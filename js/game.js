@@ -166,7 +166,7 @@ const wallCost=()=>25+5*S.walls.length;
 const CAT={sedan:[130,.17,2],sedan2:[130,.17,2],pickup:[135,.17,2],pickup2:[130,.17,2],trailer:[190,.17,3],crates:[100,.3,1],crates2:[100,.3,1],sandbag:[120,.15,3],fence:[120,.13,3],tent:[130,.22,2],bunker:[140,.28,1],hut:[100,.3,1],hut2:[100,.3,1],hangar:[150,.2,3],genny:[90,.25,1],tank:[140,.18,2],barrier:[130,.14,3],busstop:[110,.18,2],tarp:[100,.28,1],fence2:[100,.14,2],fire:[60,.3,1],tree:[46,.2,1],tree2:[46,.2,1],dish:[80,.2,1],tower:[64,.25,1],bush:[70,.0,1]};
 const DECOR_POOL=['sedan','sedan2','pickup','pickup2','trailer','crates','crates2','sandbag','sandbag','fence','tent','bunker','hut','hut2','hangar','genny','tank','barrier','busstop','tarp','fence2','fire','dish','tower'];
 /* Las na brzegach: lista sprite'ów w jednym miejscu. Pliki assets/obj/<nazwa>.png ładują się opcjonalnie (brak pliku = pominięty). Waga = jak często losowany, FOREST_W = mnożnik szerokości względem CAT. */
-const FOREST=[['tree_oak',3,150,.09],['tree_leaf',3,160,.08],['tree_spruce',3,180,.07],['tree_pine',2,170,.06],['tree_dead',1.5,135,.07],['tree_split',1,130,.07],['bush_green',3,44,0],['bush_pink',2,42,0],['bush_thorn',2,44,0],['bush_dry',2,40,0]],FOREST_MAX=165,FOREST_DEPTH=200;
+const FOREST=[['tree_oak',3,150,.09],['tree_leaf',3,160,.08],['tree_spruce',3,180,.07],['tree_pine',2,170,.06],['tree_dead',1.5,135,.07],['tree_split',1,130,.07],['bush_green',3,44,0],['bush_pink',2,42,0],['bush_thorn',2,44,0],['bush_dry',2,40,0]],FOREST_MAX=95,FOREST_DEPTH=200;
 for(const f of FOREST)for(let i=1;i<=5;i++)CAT[f[0]+i]=[f[2],0,1];
 /* wybór klasy i wariantu (1-5) z dostępnych obrazków; zwraca [nazwa, wysokość bazowa, promień pnia (ułamek szerokości)] */
 function pickForest(r){const av=FOREST.filter(f=>Assets.img('o_'+f[0]+'1'));if(!av.length)return null;let t=av.reduce((a,f)=>a+f[1],0)*r();let f=av[av.length-1];for(const q of av){t-=q[1];if(t<=0){f=q;break}}
@@ -242,7 +242,7 @@ function bakeOuter(){
   let sd=(((i*73856093)^(j*19349663)^((mapSel+1)*83492791))>>>0)%2147483646+1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;r();r();
   const x=(i+r())*CS,y=(j+r())*CS,d=Math.min(BOX.bx-Math.abs(x-CX),y-(CY-BOX.by0),CY+BOX.by1-y);
   if(d>-6)continue;
-  if(r()>Math.min(1,(-6-d)/70+.35))continue;
+  if(r()>Math.min(.75,(-6-d)/140+.14))continue;
   let pv=pickForest(r);if(pv[0].startsWith('bush')&&r()<.6)pv=pickForest(r);
   const nm=pv[0],im=Assets.img('o_'+nm);if(!im)continue;
   const h=Math.round(pv[1]*(.8+r()*.55)),w=Math.round(h*im.width/im.height);
@@ -254,7 +254,7 @@ function bakeOuter(){
   c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(gx,fy-fw*.05,fw*.58,fw*.19,0,0,7);c.fill();
   c.save();c.translate(t.x,t.y);c.scale(t.flip,1);c.drawImage(t.im,-t.w/2,-t.h,t.w,t.h);c.restore();
  }
- c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle='rgba(12,9,6,.2)';c.fillRect(0,0,cv.width,cv.height);c.globalCompositeOperation='source-over';
+ c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle='rgba(12,9,6,.34)';c.fillRect(0,0,cv.width,cv.height);c.globalCompositeOperation='source-over';
  OUTER={cv,x0,y0,w:W,h:H,sig,n:items.length};
  if(GL.ready&&GL.setOuter)GL.setOuter(OUTER);
  }
@@ -395,13 +395,13 @@ function startWave(){
  Sfx.play('wave');S.banner={t:2.2,txt:w===LASTWAVE?'Fala 10: BOSS!':w===1?'Fala 1: z dwóch stron!':'Fala '+w+': '+(zomb?'Zombie':'Szabrownicy')};
 }
 function spawn(k,ang){
- const x0=CX-BOX.bx-40,y0=CY-BOX.by0-40,x1=CX+BOX.bx+40,y1=CY+BOX.by1+40;
+ const x0=CX-BOX.bx+20,y0=CY-BOX.by0+20,x1=CX+BOX.bx-20,y1=CY+BOX.by1-20;
  const a=ang==null?Math.random()*Math.PI*2:ang,dx=Math.cos(a),dy=Math.sin(a);
  if(M.multi){const x=CX+dx*(M.hw+70),y=CY+dy*(M.hh+70),e=ENEMIES[k],hp=e.hp*S.hpMul;S.enemies.push({k,x,y,hp,max:hp,sp:e.sp*rnd(.9,1.1),slowT:0,side:Math.random()<.5?-1:1});return}
  let t=1e9;
  if(dx>0)t=Math.min(t,(x1-CX)/dx);else if(dx<0)t=Math.min(t,(x0-CX)/dx);
  if(dy>0)t=Math.min(t,(y1-CY)/dy);else if(dy<0)t=Math.min(t,(y0-CY)/dy);
- t=Math.max(M.hw+130,Math.min(t,680));
+ t=Math.max(M.hw+90,Math.min(t,680));
  const x=CX+dx*t,y=CY+dy*t;
  const e=ENEMIES[k];
  const hp=e.hp*S.hpMul;
@@ -669,7 +669,7 @@ function layout(){
   if(portrait)top=R('wavep').bottom-wb.top+6;
   bot=wb.bottom-Math.min(R('bar2').top,R('bar').top,R('ctl2').top,...(portrait?[]:[R('selp').top]))+6;
  }
- const bx=M.hw+(M.multi?(portrait?100:small?150:300):(portrait?180:small?200:400)),by0=M.hh+(M.multi?(portrait?160:small?150:230):(portrait?220:small?150:300)),by1=M.hh+(M.multi?(portrait?100:small?110:170):(portrait?150:small?120:240));BOX={bx,by0,by1};const bw=2*bx,bh=by0+by1,ah=Math.max(120,ch-top-bot);
+ const bx=M.hw+(M.multi?(portrait?100:small?150:300):(portrait?110:small?200:400)),by0=M.hh+(M.multi?(portrait?160:small?150:230):(portrait?220:small?150:300)),by1=M.hh+(M.multi?(portrait?100:small?110:170):(portrait?150:small?120:240));BOX={bx,by0,by1};const bw=2*bx,bh=by0+by1,ah=Math.max(120,ch-top-bot);
  const sc=Math.min(cw/bw,ah/bh,1.3);
  baseCam={sc,ox:cw/2-CX*sc,oy:top+ah/2-(CY+(by1-by0)/2)*sc};
  cam={dpr,cw,ch,sc:0,ox:0,oy:0};applyZoom();
@@ -863,7 +863,7 @@ function draw(){
   if(u.flash>0&&!gs){g.fillStyle=b.col;g.globalAlpha=.8;g.beginPath();g.arc(u.x+Math.cos(u.aim)*30,u.y+Math.sin(u.aim)*20-4,6,0,7);g.fill();g.globalAlpha=1}
   g.fillStyle='#f08a24';
   for(let i=0;i<u.lvl;i++){g.beginPath();g.arc(u.x-(u.lvl-1)*5+i*10,u.y+(u.fixed?sz*.3:4)+14,3,0,7);g.fill()}
-  plate(u.x,u.y-sz*.5+2-(u.fixed?0:30),b.n.toUpperCase(),'POZ.'+u.lvl+(u.up?' ★'+u.up:''),'#f08a24');
+  if(u.fixed||u===sel||cam.sc>=.62)plate(u.x,u.y-sz*.5+2-(u.fixed?0:30),b.n.toUpperCase(),'POZ.'+u.lvl+(u.up?' ★'+u.up:''),'#f08a24');
  }});
  list.sort((a,b)=>a.y-b.y);for(const it of list)it.f();
  // tabliczka bazy (nad torem)
