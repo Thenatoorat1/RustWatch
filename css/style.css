@@ -228,3 +228,12 @@ body.gl2d #gl{display:none}
 #wrap.portrait #gear{left:auto;right:34px;margin-left:0;top:6px}
 #wrap.portrait #bar2 .wb img{display:none}
 #wrap.portrait #bar2 .wb{font-size:10px}
+.map.lock img,.slot.lock img{filter:grayscale(1) brightness(.5)}.map.lock{opacity:.78;border-style:dashed}.map.lock span{color:#ffb629}
+#prog{align-items:flex-start;text-align:left;justify-content:flex-start;font-size:1rem;line-height:1.35;font-weight:500}
+#prog .in{max-width:760px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:4px}
+#prog h2{color:var(--or2);font-size:1.5rem;letter-spacing:.08em}#prog h3{color:var(--or);font-size:1.05rem;margin-top:8px;letter-spacing:.14em;text-transform:uppercase}
+#prog ul{padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 14px}
+#prog li{border-left:3px solid #5a5f66;padding:2px 8px;background:rgba(255,255,255,.03)}#prog li.ok{border-color:#8fe388}#prog li span{color:var(--mut)}#prog li em{color:#8fe388;font-style:normal;float:right}
+#prog li:not(.ok) em{color:#ffb629}
+#prog>button{align-self:center}
+#prog{background:#0b0c0e}

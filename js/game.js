@@ -37,7 +37,7 @@ const CARDS=[
  {n:'Wolniejszy pas',d:'Pas −30%, ale +20% obrażeń. Dłużej pilnujesz jednej strony.',f:m=>{m.belt*=.7;m.dmg*=1.2}},
  {n:'Naprawa bazy',d:'+25 maks. życia bazy i +35 HP.',f:(m,s)=>{s.core.max+=25;s.core.hp=Math.min(s.core.max,s.core.hp+35)}},
  {n:'Złoty trybik',d:'+25% złota z wrogów.',f:m=>m.gold*=1.25},
- {n:'Dostawa',d:'Dostajesz od razu losową jednostkę.',f:(m,s)=>addUnit(s,Math.floor(Math.random()*6),true)},
+ {n:'Dostawa',d:'Dostajesz od razu losową jednostkę.',f:(m,s)=>{const o=[0,1,2,3,4,5].filter(Meta.unitOpen);addUnit(s,o[Math.floor(Math.random()*o.length)],true)}},
  {n:'Recykling',d:'Scalanie zwraca 15 złota.',f:m=>m.refund+=15},
  {n:'Mroźny dotyk',d:'Spowolnienie silniejsze o 20 pp.',f:m=>m.slow=Math.min(.8,m.slow+.2)},
  {n:'Szrapnel',d:'+30% promienia wybuchów.',f:m=>m.splash*=1.3},
@@ -166,7 +166,7 @@ function setMode(m){wallMode=m==='w';towerMode=m==='t';airMode=m==='a';syncModes
 const airCost=()=>Math.round(70*S.m.air),repCost=()=>50;
 function useAir(x,y){
  if(S.air>0||S.gold<airCost())return;
- S.gold-=airCost();S.air=AIRCD*(S.m.air<1?.7:1);Sfx.play('buy');
+ S.gold-=airCost();S.air=AIRCD*(S.m.air<1?.7:1);Sfx.play('buy');Meta.ev('air');
  S.strikes=S.strikes||[];S.strikes.push({x,y,r:95*S.m.splash,dmg:170*S.m.dmg,t:1});
  for(let i=0;i<5;i++){const a=i/5*Math.PI*2+Math.random(),d=70+Math.random()*30;S.strikes.push({x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,r:55*S.m.splash,dmg:90*S.m.dmg,t:1.15+i*.12})}
  setMode('');updShop();
@@ -377,14 +377,14 @@ function wallOK(x,y){
 function placeWall(x,y){fieldDirty=true;
  if(!running||paused||S.state==='over'||S.state==='cards')return false;
  const c=wallCost();if(S.gold<c||!wallOK(x,y))return false;
- S.gold-=c;Sfx.play('wallbuild');S.walls.push({x,y,ang:WORI[wDir],hl:38,th:9,hp:120*S.m.wallhp,max:120*S.m.wallhp,o:wDir,st:wSty});
+ S.gold-=c;Sfx.play('wallbuild');Meta.ev('wall');S.walls.push({x,y,ang:WORI[wDir],hl:38,th:9,hp:120*S.m.wallhp,max:120*S.m.wallhp,o:wDir,st:wSty});
  S.fx.push({x,y,r:30,t:.25,col:'#ffb629',ring:1});updShop();return true}
 const tCost=s=>Tower.cost(s,cost);
 function placeTower(t,site){
  t=Tower.TYPE; // na wieży zawsze stoi Snajper
  if(!running||paused||S.state==='over'||S.state==='cards'||site.u)return false;
  const c=tCost(S);if(S.gold<c)return false;
- S.gold-=c;S.bought++;Sfx.play('buy');
+ S.gold-=c;S.bought++;Sfx.play('buy');Meta.ev('tower');
  const u={type:t,lvl:1,fixed:true,site,cd:.3,aim:0,x:site.x+Tower.dx(site.v),y:site.y+Tower.GY0-Tower.dk(site.v)-Math.round(66*.45),flash:0,up:0};site.u=u;S.units.push(u);
  S.fx.push({x:site.x,y:site.y,r:30,t:.25,col:'#ffb629',ring:1});updShop();return true}
 function upgrade(){
@@ -417,13 +417,13 @@ function placeAt(t,d){
  updShop();return true;
 }
 function buy(t){
- if(!running||paused||S.state==='over')return;
+ if(!running||paused||S.state==='over'||!Meta.unitOpen(t))return;
  const c=cost(S,t);
  if(S.gold<c||beltN(S)+S.pend.length>=MAXU)return;
  lastType=t;Sfx.play('buy');S.gold-=c;S.bought++;S.pend.push(t);updShop();
 }
 function startWave(){
- S.wave++;S.state='wave';
+ S.wave++;S.state='wave';Meta.ev('wave',S.wave);
  const w=S.wave,wp=wavePool(w),zomb=wp.zomb,mod=S.plan[w],pool=wp.pool,kinds=wp.kinds,cm=wp.cm;
  S.spMul=1;let hpm=1;
  if(mod==='rush'){S.spMul=.6;hpm=.85}else if(mod==='horde'){S.spMul=.55;hpm=.8}else if(mod==='armor'){S.spMul=1.3;hpm=1.15}
@@ -556,7 +556,7 @@ function update(dt){
   }else{p.x+=dx/d*st;p.y+=dy/d*st}
  }
  // śmierć
- for(const e of s.enemies)if(e.hp<=0&&!e.reached&&!e.dead){e.dead=true;s.kills++;s.gold+=Math.round(ENEMIES[e.k].gold*m.gold);FX.death(e.x,e.y,ENEMIES[e.k].r,ENEMIES[e.k].col,e.k>=9,e.k);FX.text(e.x,e.y-ENEMIES[e.k].r,'+'+Math.round(ENEMIES[e.k].gold*m.gold));s.fx.push({x:e.x,y:e.y,r:ENEMIES[e.k].r+6,t:.2,col:ENEMIES[e.k].col})}
+ for(const e of s.enemies)if(e.hp<=0&&!e.reached&&!e.dead){e.dead=true;s.kills++;Meta.ev('kill',e.k);s.gold+=Math.round(ENEMIES[e.k].gold*m.gold);FX.death(e.x,e.y,ENEMIES[e.k].r,ENEMIES[e.k].col,e.k>=9,e.k);FX.text(e.x,e.y-ENEMIES[e.k].r,'+'+Math.round(ENEMIES[e.k].gold*m.gold));s.fx.push({x:e.x,y:e.y,r:ENEMIES[e.k].r+6,t:.2,col:ENEMIES[e.k].col})}
  for(const e of s.enemies)if(e.hp<=0&&!e.reached)s.dying.push({k:e.k,x:e.x,y:e.y,face:e.face||1,t:0,af:e.af});
  for(const q of s.dying)q.t+=dt;s.dying=s.dying.filter(q=>q.t<(q.af&&q.af.t.DT||.8));
  s.enemies=s.enemies.filter(e=>e.hp>0);
@@ -579,7 +579,7 @@ function waveEnd(s){
 
 /* ---------- UI ---------- */
 function finish(win){
- S.state='over';running=false;Sfx.play(win?'win':'lose');
+ S.state='over';running=false;Sfx.play(win?'win':'lose');Meta.end(win,S.wave,S.core.hp>=S.core.max);
  $('endT').textContent=win?'Zwycięstwo!':(M.multi?'Główna baza zniszczona':'Rdzeń zniszczony');
  $('endT').style.color=win?'#9bff6f':'#ff5d73';
  $('endS').textContent=(win?'Przetrwałeś wszystkie 10 fal. ':'Dotarłeś do fali '+S.wave+'. ')+'Pokonani wrogowie: '+S.kills+'.';
@@ -593,7 +593,7 @@ function renderBoard(el,res){
  el.innerHTML='<b>'+(res.global?'Najlepsze wyniki (globalne)':'Najlepsze wyniki (na tym urządzeniu)')+'</b>'+
   res.list.slice(0,10).map((r,i)=>'<div>'+(i+1)+'. '+String(r.name).replace(/[<>&]/g,'')+' — '+r.score+' (fala '+r.wave+')</div>').join('');
 }
-async function refreshMenuBoard(){renderBoard($('menuBoard'),await Scores.top())}
+async function refreshMenuBoard(){buildMaps();renderBoard($('menuBoard'),await Scores.top())}
 $('saveScore').onclick=async()=>{
  const n=($('pname').value||'Gracz').slice(0,14);$('nameRow').classList.add('hide');
  await Scores.submit(n,S.score,S.wave);renderBoard($('board'),await Scores.top());
@@ -616,7 +616,8 @@ function buildMaps(){
   const b=document.createElement('button');b.className='map'+(i===mapSel?' on':'');
   b.innerHTML='<img src="assets/'+m.base+'.png" alt=""><b></b><span></span>';
   b.querySelector('b').textContent=m.n;b.querySelector('span').textContent=m.d;
-  b.onclick=()=>{mapSel=i;buildMaps()};box.appendChild(b);
+  const lk=Meta.cond('map',i);if(lk){b.classList.add('lock');b.querySelector('span').textContent='🔒 Odblokuj: '+lk}
+  b.onclick=()=>{if(lk){toast('Mapa zablokowana: '+lk);return}mapSel=i;buildMaps()};box.appendChild(b);
  });
 }
 function seg(n,tot){let h='';for(let i=0;i<tot;i++)h+='<i'+(i<n?' class="on"':'')+'></i>';return h}
@@ -625,8 +626,8 @@ function buildBar(){
  UNITS.forEach((u,i)=>{
   const b=document.createElement('button');b.className='slot';b.dataset.i=i;
   b.innerHTML='<span class="k">'+(i+1)+'</span><img src="assets/portrait_'+i+'.jpg" alt=""><span class="c"></span>';
-  b.onpointerdown=e=>{if(b.disabled||!running||paused)return;if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();drag={i,sx:e.clientX,sy:e.clientY,moved:false,ok:false,snap:null};};
- const show=()=>{const t=$('tip'),st=u;t.innerHTML='<div class="th"><img src="assets/portrait_'+i+'.jpg" alt=""><b>'+u.n.toUpperCase()+'</b><span>'+(S?cost(S,i):u.cost)+' ZŁ</span></div><p>'+DESC[i]+'</p>';t.classList.remove('hide')};
+  b.onpointerdown=e=>{if(b.disabled||!running||paused||!Meta.unitOpen(i))return;if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();drag={i,sx:e.clientX,sy:e.clientY,moved:false,ok:false,snap:null};};
+ const show=()=>{const t=$('tip'),st=u,lk=Meta.cond('unit',i);t.innerHTML='<div class="th"><img src="assets/portrait_'+i+'.jpg" alt=""><b>'+u.n.toUpperCase()+'</b><span>'+(S?cost(S,i):u.cost)+' ZŁ</span></div><p>'+DESC[i]+(lk?'</p><p style="color:#ffb629">🔒 Odblokuj: '+lk:'')+'</p>';t.classList.remove('hide')};
   b.onmouseenter=show;b.onmouseleave=()=>$('tip').classList.add('hide');
   sh.appendChild(b);
  });
@@ -715,12 +716,12 @@ function updShop(){
  document.querySelectorAll('.slot').forEach(b=>{
   const i=+b.dataset.i;
   const c=cost(S,i);
-  b.querySelector('.c').textContent=c;
-  b.disabled=!running||S.gold<c||beltN(S)+S.pend.length>=MAXU;
+  const lk=!Meta.unitOpen(i);b.classList.toggle('lock',lk);b.querySelector('.c').textContent=lk?'🔒':c;
+  b.disabled=lk||!running||S.gold<c||beltN(S)+S.pend.length>=MAXU;
  });
  {const wc=wallCost(),wd=!running||S.gold<wc||S.walls.length>=MAXW;
   document.querySelectorAll('#bar2 .wb[data-w]').forEach(b=>{b.querySelector('.c').textContent=S.walls.length>=MAXW?'MAX':wc+' ZŁ';b.disabled=wd});
-  const tb=$('bTow');if(tb){const tc=tCost(S),free=freeSites().length;tb.querySelector('.c').textContent=free?tc+' ZŁ':'BRAK POLA';tb.querySelector('img').src='assets/obj/watch.png';tb.disabled=!running||!free||S.gold<tc;if(tb.disabled&&towerMode)setMode('')}
+  const tb=$('bTow');if(tb){const tc=tCost(S),free=freeSites().length;tb.querySelector('.c').textContent=free?tc+' ZŁ':'BRAK POLA';tb.querySelector('img').src='assets/obj/watch.png';tb.disabled=!running||!free||S.gold<tc||!Meta.unitOpen(Tower.TYPE);if(tb.disabled&&towerMode)setMode('')}
   const ab=$('bAir');if(ab){ab.querySelector('.c').textContent=S.air>0?Math.ceil(S.air)+' s':airCost()+' ZŁ';ab.disabled=!running||S.air>0||S.gold<airCost();if(ab.disabled&&airMode)setMode('')}
   const hb=$('bRep');if(hb){hb.querySelector('.c').textContent=S.core.hp>=S.core.max?'PEŁNA':repCost()+' ZŁ';hb.disabled=!running||S.core.hp>=S.core.max||S.gold<repCost();hb.querySelector('img').src='assets/'+M.base+'.png'}
   syncModes()}
@@ -1054,7 +1055,7 @@ C.addEventListener('pointerdown',ev=>{
   for(const t of S.sites){if(!t.u&&Math.hypot(t.x-x,t.y-y)<40){placeTower(0,t);return}}
   sel=null;return}
  if(sel&&sel!==hitU&&sel.type===hitU.type&&sel.lvl===hitU.lvl&&hitU.lvl<MAXLVL){
-  hitU.lvl++;hitU.up=Math.max(hitU.up||0,sel.up||0);if(sel.site)sel.site.u=null;S.units.splice(S.units.indexOf(sel),1);S.gold+=S.m.refund;Sfx.play('merge');
+  hitU.lvl++;Meta.ev('merge',hitU.lvl);hitU.up=Math.max(hitU.up||0,sel.up||0);if(sel.site)sel.site.u=null;S.units.splice(S.units.indexOf(sel),1);S.gold+=S.m.refund;Sfx.play('merge');
   S.fx.push({x:hitU.x,y:hitU.y,r:30,t:.25,col:'#fff',ring:1});sel=null;updShop();
  }else sel=hitU;
 });
@@ -1119,9 +1120,10 @@ function tutUpd(){if(tutI<0||!S)return;
  if(ch)tutShow()}
 $('tutX').onclick=()=>{if(tutI>=0&&tutI<TUT.length&&TUT[tutI].opt){tutI++;tutShow();return}tutEnd()};
 function begin(){
+ if(!Meta.mapOpen(mapSel)){toast('Mapa zablokowana: '+Meta.cond('map',mapSel));return}
  M=MAPS[mapSel];MAXU=M.maxu;buildPath(M);
  Sfx.load();Sfx.music('game');
- zf=1;ztx=zty=0;S=newState();FX.reset();S.bases=baseList(M).map((b,i)=>Object.assign({},b,{x:CX+b.x,y:CY+b.y,max:b.hp,main:!i,alive:true,kills:0}));if(!M.multi){S.bases[0].hp=100}S.core=S.bases[0];S.sites=makeSites();setMode('');wallUI();lastType=0;sel=null;buildPathCache();paused=false;speed=1;running=true;
+ zf=1;ztx=zty=0;S=newState();FX.reset();S.bases=baseList(M).map((b,i)=>Object.assign({},b,{x:CX+b.x,y:CY+b.y,max:b.hp,main:!i,alive:true,kills:0}));if(!M.multi){S.bases[0].hp=100}S.core=S.bases[0];S.sites=makeSites();setMode('');wallUI();lastType=0;sel=null;buildPathCache();paused=false;speed=1;running=true;Meta.run();S.gold+=Meta.bonusGold();if(Meta.bonusGold())toast('Cele dnia: +'+Meta.bonusGold()+' ZŁ na start');
  $('menu').classList.add('hide');$('end').classList.add('hide');$('cards').classList.add('hide');
  $('bP').textContent='Pauza';$('bS').textContent='Tempo x1';$('ui').classList.remove('hide');layout();wSig='';makeDecor();
  if(GLON)GL.build({M,S,CX,CY,pts,LEN,posAt,pathCv,pathBox,PS});
@@ -1141,6 +1143,8 @@ $('ver2').textContent='Wersja '+window.VERSION;
 })();
 $('again').onclick=begin;
 $('toMenu').onclick=()=>{Sfx.music('menu');refreshMenuBoard();$('end').classList.add('hide');$('menu').classList.remove('hide');running=false};
+Meta.onToast=toast;
+$('openProg').onclick=()=>{Meta.render($('progIn'));$('prog').classList.remove('hide')};$('closeProg').onclick=()=>$('prog').classList.add('hide');
 $('openBrief').onclick=()=>$('brief').classList.remove('hide');
 $('closeBrief').onclick=()=>$('brief').classList.add('hide');
 
