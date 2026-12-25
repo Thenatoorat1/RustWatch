@@ -417,7 +417,7 @@ function hit(e,dmg,slow){
  const a=ENEMIES[e.k].arm;
  e.hp-=Math.max(1,dmg-a);Sfx.play('hit');
  if(slow)e.slowT=1.6;
- e.flash=.08;FX.hit(e.x,e.y,ENEMIES[e.k].col,dmg,slow);
+ e.flash=.08;EnemyAnim.onHit(e);FX.hit(e.x,e.y,ENEMIES[e.k].col,dmg,slow);
 }
 function boom(x,y,r,dmg,slow,col){
  S.fx.push({x,y,r,t:.25,col});FX.explode(x,y,r,col);Sfx.play('boom');
@@ -505,7 +505,7 @@ function update(dt){
  // śmierć
  for(const e of s.enemies)if(e.hp<=0&&!e.reached&&!e.dead){e.dead=true;s.kills++;s.gold+=Math.round(ENEMIES[e.k].gold*m.gold);FX.death(e.x,e.y,ENEMIES[e.k].r,ENEMIES[e.k].col,e.k===9,e.k);FX.text(e.x,e.y-ENEMIES[e.k].r,'+'+Math.round(ENEMIES[e.k].gold*m.gold));s.fx.push({x:e.x,y:e.y,r:ENEMIES[e.k].r+6,t:.2,col:ENEMIES[e.k].col})}
  for(const e of s.enemies)if(e.hp<=0&&!e.reached)s.dying.push({k:e.k,x:e.x,y:e.y,face:e.face||1,t:0,af:e.af});
- for(const q of s.dying)q.t+=dt;s.dying=s.dying.filter(q=>q.t<.8);
+ for(const q of s.dying)q.t+=dt;s.dying=s.dying.filter(q=>q.t<(q.af&&q.af.t.DT||.8));
  s.enemies=s.enemies.filter(e=>e.hp>0);
  s.shots=s.shots.filter(p=>!p.done);
  for(const f of s.fx)f.t-=dt;
@@ -830,7 +830,7 @@ function draw(){
  if(!GLON)for(const q of S.dying)list.push({y:q.y,f:()=>{
   const d=ENEMIES[q.k],im=Assets.img('enemy_'+q.k),sz=d.sz||d.r*5.4,e1=Math.min(1,q.t/.35),ez=1-Math.pow(1-e1,3);
   g.save();g.globalAlpha=Math.max(0,1-Math.max(0,q.t-.45)/.35);
-  if(q.af&&EnemyAnim.ok(q.k)){const a=q.af,C=EnemyAnim.CELL,S=sz*a.t.K,gy=q.y+sz*.38,w=EnemyAnim.sw(a.t,a.row,S);g.fillStyle='rgba(40,8,8,.5)';g.beginPath();g.ellipse(q.x,gy-1,w*.5*(1+ez*.2),w*.11,0,0,7);g.fill();g.translate(q.x,gy);if(a.t.crawl)g.scale(q.face*(1+ez*.08),1-ez*.35);else g.rotate(q.face*ez*Math.PI/2*.92);g.drawImage(Assets.img(a.sheet),a.col*C,a.row*C,C,C,-S/2,-EnemyAnim.FEET*S,S,S)}
+  if(q.af&&EnemyAnim.ok(q.k)){const a=q.af,C=EnemyAnim.CELL,S=sz*a.t.K,gy=q.y+sz*.38,w=EnemyAnim.sw(a.t,a.row,S);g.fillStyle='rgba(40,8,8,.5)';g.beginPath();g.ellipse(q.x,gy-1,w*.5*(1+ez*.2),w*.11,0,0,7);g.fill();g.translate(q.x,gy);const df=EnemyAnim.dframe(q);if(df){g.globalAlpha=df.alpha;g.drawImage(Assets.img(df.sheet),df.col*C,df.row*C,C,C,-S/2,-EnemyAnim.FEET*S,S,S)}else{if(a.t.crawl)g.scale(q.face*(1+ez*.08),1-ez*.35);else g.rotate(q.face*ez*Math.PI/2*.92);g.drawImage(Assets.img(a.sheet),a.col*C,a.row*C,C,C,-S/2,-EnemyAnim.FEET*S,S,S)}}
   else if(d.crawl&&im){const ft=Assets.foot('enemy_'+q.k),gy=q.y+sz*.38;g.fillStyle='rgba(40,8,8,.5)';g.beginPath();g.ellipse(q.x,gy-1,ft.w*sz*.5,ft.w*sz*.11,0,0,7);g.fill();g.translate(q.x,gy);g.scale(q.face*(1+ez*.08),1-ez*.35);g.drawImage(im,-sz/2,-ft.b*sz,sz,sz)}
   else{g.fillStyle='rgba(40,8,8,.5)';g.beginPath();g.ellipse(q.x,q.y+sz*.3,sz*.2*ez,sz*.07*ez,0,0,7);g.fill();}
   if(d.crawl||(q.af&&EnemyAnim.ok(q.k))){}else if(im){g.translate(q.x,q.y+sz*.3);g.rotate(q.face*ez*Math.PI/2*.92);if(q.face<0)g.scale(-1,1);g.drawImage(im,-sz/2,-sz*.8,sz,sz)}

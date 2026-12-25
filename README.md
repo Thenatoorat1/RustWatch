@@ -79,3 +79,6 @@ Rzadszy i ciemniejszy las (wrogowie lepiej widoczni), wrogowie pojawiają się w
 
 ## v0.39.0
 Pancerny (wróg typu 3) ma animacje z arkuszy: chód i cios pięścią w 8 kierunkach (zombie w policyjnym pancerzu antyzamieszkowym), jak pozostali wrogowie.
+
+## v0.40.0
+Pancerny: pełny zestaw animacji. Atak na zmianę cios pięścią i chwyt, zachwianie po trafieniu (nie częściej niż co sekundę) i animowana śmierć w 8 kierunkach zamiast przewracania sprite’a.

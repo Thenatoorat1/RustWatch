@@ -27,7 +27,7 @@ window.EnemyAnim={CELL:192,FEET:180/192,
   T:{0:{walk:'zom_0_walk',att:'zom_0_att',K:.95,ST:46,FPS:9,SH:.34},
      1:{walk:'zom_1_walk',att:'zom_1_att',K:.87,ST:62,FPS:12,SH:.32},
      2:{walk:'zom_2_walk',att:'zom_2_att',K:.94,ST:44,FPS:8,SH:.46},
-     3:{walk:'zom_3_walk',att:'zom_3_att',K:.95,ST:38,FPS:8,SH:.4},    // Pancerny: zombie w pancerzu policji (cios pięścią w ataku)
+     3:{walk:'zom_3_walk',att:'zom_3_att',att2:'zom_3_att2',hit:'zom_3_hit',die:'zom_3_die',DT:1.15,K:.95,ST:38,FPS:8,SH:.4}, // Pancerny: zombie w pancerzu policji (atak na zmianę: cios pięścią i chwyt; zachwianie po trafieniu; animowana śmierć)
      4:{walk:'zom_4_walk',att:'zom_4_att',K:1.05,ST:34,FPS:9,SH:[.42,.56,.72,.56,.42,.56,.72,.56],crawl:1},
      5:{walk:'zom_5_walk',att:'zom_5_att',K:.95,ST:56,FPS:10,SH:.3},   // Skoczek: nożownik w masce
      6:{walk:'zom_6_walk',att:'zom_6_att',K:.92,ST:64,FPS:10,SH:.36},  // Szarżer: kolczasta pałka (cios w ataku)
@@ -35,12 +35,17 @@ window.EnemyAnim={CELL:192,FEET:180/192,
      8:{walk:'zom_8_walk',att:'zom_8_att',K:.95,ST:44,FPS:8,SH:.34},   // Guzik: koktajl Mołotowa (w ataku rzut)
      9:{walk:'zom_9_walk',att:'zom_9_att',K:1.02,ST:34,FPS:7,SH:.6}},  // Boss: zombie-brutal z maczugą (cios w ataku)
   has:k=>!!EnemyAnim.T[k],
-  ok:k=>{const t=EnemyAnim.T[k];return !!(t&&Assets.img(t.walk)&&Assets.img(t.att))},
+  HIT:.35,
+  ok:k=>{const t=EnemyAnim.T[k];return !!(t&&[t.walk,t.att,t.att2,t.hit,t.die].every(n=>!n||Assets.img(n)))},
+  // opcjonalne arkusze: att2 = drugi atak (na zmianę co cykl), hit = zachwianie po trafieniu (e.hitAt), die = klatki śmierci (czas DT)
+  dframe(q){const a=q.af,t=a&&a.t;if(!t||!t.die)return null;return{sheet:t.die,row:a.row,col:Math.min(7,Math.floor(q.t/(t.DT*.55)*8)),alpha:Math.max(0,Math.min(1,(t.DT-q.t)/.4))}},
+  onHit(e){const t=EnemyAnim.T[e.k];if(t&&t.hit){const n=performance.now()/1000;if(!(n-(e.hitAt||-9)<1))e.hitAt=n}},
   sw:(t,row,S)=>(Array.isArray(t.SH)?t.SH[row]:t.SH)*S,
   pick(e,now,CX,CY,att){
     const t=EnemyAnim.T[e.k],ang=att?Math.atan2(CY-e.y,CX-e.x):Math.atan2(e.uy===undefined?CY-e.y:e.uy,e.ux===undefined?CX-e.x:e.ux);
-    const col=att?Math.floor(now*t.FPS+(e.x*.13))%8:Math.floor((e.tr||0)/t.ST*8)%8;
-    return e.af={sheet:att?t.att:t.walk,row:GuardAnim.row(ang),col:((col%8)+8)%8,t};
+    const q=att?Math.floor(now*t.FPS+(e.x*.13)):Math.floor((e.tr||0)/t.ST*8);let col=q%8,sheet=att?(t.att2&&Math.floor(q/8)%2?t.att2:t.att):t.walk;
+    if(t.hit&&e.hitAt!==undefined&&now-e.hitAt<EnemyAnim.HIT&&now>=e.hitAt){sheet=t.hit;col=Math.min(7,Math.floor((now-e.hitAt)/EnemyAnim.HIT*8))}
+    return e.af={sheet,row:GuardAnim.row(ang),col:((col%8)+8)%8,t};
   }
 };
 /* Wieża (assets/obj/watch.png, 420x596): szerokość na ekranie W, kotwica = środek czterech stóp (gx,gy jako ułamki), GY0 = przesunięcie kotwicy względem pola, DECK = wysokość platformy nad ziemią. Na wieży zawsze stoi Snajper (typ 2). */
@@ -60,7 +65,8 @@ window.Assets=(()=>{
   for(const c of ['tree_oak','tree_leaf','tree_spruce','tree_pine','tree_dead','tree_split','bush_green','bush_pink','bush_thorn','bush_dry'])for(let i=1;i<=5;i++)names.push('o_'+c+i);
   for(const v of ['ul','ur','lr','ll'])names.push('o_watch_'+v);
   names.push('path_a','path_b','w_bagA','w_bagB','w_horiz','w_jersey','w_vert','w_fenceA','w_sand_h','w_sand_v','w_fence_h','w_fence_v','w_jersey_h','w_jersey_v','o_watch');
-  for(const k of [0,1,2,3,4,5,6,7,8,9])names.push('zom_'+k+'_walk','zom_'+k+'_att'); // arkusze animacji wrogów (webp)
+  for(const k of [0,1,2,3,4,5,6,7,8,9])names.push('zom_'+k+'_walk','zom_'+k+'_att');
+  names.push('zom_3_att2','zom_3_hit','zom_3_die'); // Pancerny: drugi atak (chwyt), zachwianie, śmierć // arkusze animacji wrogów (webp)
   names.push('guard_walk','guard_shoot','sniper_walk','sniper_shoot','shooter_walk','shooter_shoot','mortar_walk','mortar_shoot','cryo_walk','cryo_shoot','saw_walk','saw_shoot'); // arkusze animacji strażników (Karabin, Snajper): 8x8 klatek po 192 px (wiersze: S,SW,W,NW,N,NE,E,SE); *_shoot = chodzenie ze strzelaniem
   for(const n of ['boom','muzzle','smoke','decal','splash','proj','acid','frost','fire','ruin_1','ruin_2'])names.push('fx_'+n); // efekty: assets/fx/fx_*.webp
   const imgs={};
