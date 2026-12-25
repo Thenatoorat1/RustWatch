@@ -33,7 +33,8 @@ window.EnemyAnim={CELL:192,FEET:180/192,
      6:{walk:'zom_6_walk',att:'zom_6_att',K:.92,ST:64,FPS:10,SH:.36},  // Szarżer: kolczasta pałka (cios w ataku)
      7:{walk:'zom_7_walk',att:'zom_7_att',K:.95,ST:40,FPS:9,SH:.44},   // Tarcza: szabrownik z drzwiami/tarczą
      8:{walk:'zom_8_walk',att:'zom_8_att',K:.95,ST:44,FPS:8,SH:.34},   // Guzik: koktajl Mołotowa (w ataku rzut)
-     9:{walk:'zom_9_walk',att:'zom_9_att',K:1.02,ST:34,FPS:7,SH:.6}},  // Boss: zombie-brutal z maczugą (cios w ataku)
+     9:{walk:'zom_9_walk',att:'zom_9_att',K:1.02,ST:34,FPS:7,SH:.6},   // Boss: zombie-brutal z maczugą (cios w ataku)
+    10:{walk:'zom_10_walk',att:'zom_10_att',K:1.2,ST:40,FPS:7,SH:.46}}, // Mini-boss: fioletowy mutant z młotem (uderzenie w ziemię w ataku)
   has:k=>!!EnemyAnim.T[k],
   HIT:.35,
   ok:k=>{const t=EnemyAnim.T[k];return !!(t&&[t.walk,t.att,t.att2,t.hit,t.die].every(n=>!n||Assets.img(n)))},
@@ -59,13 +60,13 @@ Tower.cost=(s,cost)=>cost(s,Tower.TYPE)+Tower.EXTRA;
 window.Assets=(()=>{
   const names=['bg','core','belt','base_0','base_1','base_2'];
   for(let i=0;i<6;i++)names.push('unit_'+i);   // Strzelec, Karabin, Snajper, Moździerz, Mróz, Piła
-  for(let i=0;i<10;i++)names.push('enemy_'+i); // Pełzak ... Boss
+  for(let i=0;i<11;i++)names.push('enemy_'+i); // Pełzak ... Boss, Mutant
   for(const n of ['sedan','sedan2','pickup','pickup2','trailer','crates','crates2','sandbag','fence','tent','bunker','hut','hut2','hangar','genny','tank','barrier','busstop','tarp','fence2','fire','tree','tree2','dish','tower','bush'])names.push('o_'+n);
   // Roślinność lasu (webp, wycięta z magenty): tree_{oak,leaf,spruce,pine,dead,split}1-5, bush_{green,pink,thorn,dry}1-5
   for(const c of ['tree_oak','tree_leaf','tree_spruce','tree_pine','tree_dead','tree_split','bush_green','bush_pink','bush_thorn','bush_dry'])for(let i=1;i<=5;i++)names.push('o_'+c+i);
   for(const v of ['ul','ur','lr','ll'])names.push('o_watch_'+v);
   names.push('path_a','path_b','w_bagA','w_bagB','w_horiz','w_jersey','w_vert','w_fenceA','w_sand_h','w_sand_v','w_fence_h','w_fence_v','w_jersey_h','w_jersey_v','o_watch');
-  for(const k of [0,1,2,3,4,5,6,7,8,9])names.push('zom_'+k+'_walk','zom_'+k+'_att');
+  for(const k of [0,1,2,3,4,5,6,7,8,9,10])names.push('zom_'+k+'_walk','zom_'+k+'_att');
   names.push('zom_3_att2','zom_3_hit','zom_3_die'); // Pancerny: drugi atak (chwyt), zachwianie, śmierć // arkusze animacji wrogów (webp)
   names.push('guard_walk','guard_shoot','sniper_walk','sniper_shoot','shooter_walk','shooter_shoot','mortar_walk','mortar_shoot','cryo_walk','cryo_shoot','saw_walk','saw_shoot'); // arkusze animacji strażników (Karabin, Snajper): 8x8 klatek po 192 px (wiersze: S,SW,W,NW,N,NE,E,SE); *_shoot = chodzenie ze strzelaniem
   for(const n of ['boom','muzzle','smoke','decal','splash','proj','acid','frost','fire','ruin_1','ruin_2'])names.push('fx_'+n); // efekty: assets/fx/fx_*.webp

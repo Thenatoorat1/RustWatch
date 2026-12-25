@@ -45,7 +45,7 @@ canvas{width:100%;height:100%;display:block;touch-action:manipulation}
 .slot .k{position:absolute;z-index:1;left:0;top:0;padding:0 4px;font-size:11px;line-height:14px;color:var(--or2);font-weight:700;background:rgba(0,0,0,.7)}
 .slot .c{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:13px;line-height:16px;color:var(--or2);font-weight:700;letter-spacing:.03em;background:linear-gradient(transparent,rgba(0,0,0,.88) 45%);padding-top:6px;text-shadow:0 1px 2px #000}
 .slot:disabled{opacity:.42;filter:grayscale(.6);cursor:not-allowed}
-#bar2{left:318px;bottom:86px;width:386px;height:50px;padding:4px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;pointer-events:auto}
+#bar2{left:318px;bottom:86px;width:540px;height:50px;padding:4px;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;pointer-events:auto}
 #tip{left:318px;bottom:144px;width:332px;padding:7px 11px;pointer-events:none;background:linear-gradient(#1f2226,#101214)}
 #tip .th{display:flex;align-items:center;gap:8px}
 #tip .th img{width:30px;height:30px;object-fit:contain}
@@ -57,7 +57,7 @@ canvas{width:100%;height:100%;display:block;touch-action:manipulation}
 #bGo:hover:not(:disabled){background:linear-gradient(#3b2a18,#201610);color:#fff}
 #bGo:disabled{opacity:.5;cursor:default}
 .sm{flex:1;display:flex;flex-direction:column;gap:3px}
-.sm button{flex:1;background:linear-gradient(#25282c,#141618);border:1.5px solid #5a5f66;color:var(--ink);font:inherit;font-size:13px;letter-spacing:.08em;cursor:pointer;padding:0;border-radius:0;box-shadow:none}
+.sm button{flex:1;background:linear-gradient(#25282c,#141618);border:1.5px solid #5a5f66;color:var(--ink);font:inherit;font-size:13px;letter-spacing:.08em;cursor:pointer;padding:0;min-height:0;line-height:1;overflow:hidden;border-radius:0;box-shadow:none}
 .sm button:hover{border-color:var(--or)}
 
 /* ---------- nakładki (menu, karty, brief) ---------- */
@@ -226,3 +226,5 @@ body.gl2d #gl{display:none}
 .stats span{white-space:nowrap}
 #wrap.small #objs{width:292px}
 #wrap.portrait #gear{left:auto;right:34px;margin-left:0;top:6px}
+#wrap.portrait #bar2 .wb img{display:none}
+#wrap.portrait #bar2 .wb{font-size:10px}
