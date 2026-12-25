@@ -180,10 +180,10 @@ window.GL=(()=>{
   function dying(q,ctx){
     const d=ctx.ENEMIES[q.k],t=T('enemy_'+q.k);if(!t)return;const sz=d.sz||d.r*5.4;
     if(q.af&&EnemyAnim.ok(q.k)){ // martwy wróg z arkusza: ostatnia klatka, upadek (legged) lub spłaszczenie (pełzak)
-      const a=q.af,C=EnemyAnim.CELL,S=sz*a.t.K,tx=sub(a.sheet,a.row*8+a.col,[a.col*C,a.row*C,C,C]),e1=Math.min(1,q.t/.35),ez=1-Math.pow(1-e1,3);
+      const a=q.af,df=EnemyAnim.dframe(q),C=EnemyAnim.CELL,S=sz*a.t.K,tx=df?sub(df.sheet,df.row*8+df.col,[df.col*C,df.row*C,C,C]):sub(a.sheet,a.row*8+a.col,[a.col*C,a.row*C,C,C]),e1=Math.min(1,q.t/.35),ez=1-Math.pow(1-e1,3);
       let o=pool.d.get(q);if(!o){o={s:new PIXI.Sprite(tx)};o.s.anchor.set(.5,EnemyAnim.FEET);ents.addChild(o.s);pool.d.set(q,o)}
-      o.seen=ctx.fr;o.s.texture=tx;o.s.position.set(q.x,q.y+sz*.38);o.s.alpha=Math.max(0,1-Math.max(0,q.t-.45)/.35);o.s.zIndex=q.y-1;
-      if(a.t.crawl){o.s.rotation=0;o.s.scale.set(q.face*S/C*(1+ez*.08),S/C*(1-ez*.35))}else{o.s.rotation=q.face*ez*Math.PI/2*.92;o.s.scale.set(S/C)}
+      o.seen=ctx.fr;o.s.texture=tx;o.s.position.set(q.x,q.y+sz*.38);o.s.alpha=df?df.alpha:Math.max(0,1-Math.max(0,q.t-.45)/.35);o.s.zIndex=q.y-1;
+      if(df){o.s.rotation=0;o.s.scale.set(S/C)}else if(a.t.crawl){o.s.rotation=0;o.s.scale.set(q.face*S/C*(1+ez*.08),S/C*(1-ez*.35))}else{o.s.rotation=q.face*ez*Math.PI/2*.92;o.s.scale.set(S/C)}
       return}
     let o=pool.d.get(q);if(!o){o={s:new PIXI.Sprite(t)};o.s.anchor.set(.5,d.crawl?Assets.foot('enemy_'+q.k).b:.8);ents.addChild(o.s);pool.d.set(q,o)}
     o.seen=ctx.fr;const e1=Math.min(1,q.t/.35),ez=1-Math.pow(1-e1,3);
